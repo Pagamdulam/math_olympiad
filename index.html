@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Олимпиадын бэлтгэл · Математик 1–12</title>
+<meta name="description" content="1–12-р анги, багш нарт зориулсан математикийн олимпиадын бэлтгэл: сэдэв, жишээ, бодлого, сорил, анги нийтийн олимпиад.">
+<style>
+:root{
+  /* Layout: sticky top nav; home = four entry tiles + 13 units of lesson cards; lesson, level-check,
+     assessment and teacher views share one centered column. Exponents in burnt orange, accent in deep blue. */
+  --paper:#f3f5f2; --surface:#ffffff; --ink:#1b2735; --muted:#5b6876; --line:#d5dbd7;
+  --accent:#0a5f8a; --accent-soft:#e2eef5; --exp:#c2410c;
+  --good:#2f7d3a; --good-soft:#e4f2e6; --warn:#a15c00; --warn-soft:#fbf0dc; --bad:#b42323; --bad-soft:#fae8e8;
+  --grid:rgba(10,95,138,.055);
+  --display:"Rubik","Noto Sans",system-ui,sans-serif;
+  --body:"Noto Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#111920; --surface:#19242e; --ink:#e6ecf1; --muted:#9db0bf; --line:#2b3946;
+  --accent:#62b4dd; --accent-soft:#17303f; --exp:#fb923c;
+  --good:#6cc47a; --good-soft:#163022; --warn:#f0b44c; --warn-soft:#3a2c12; --bad:#f07a7a; --bad-soft:#3a1c1e;
+  --grid:rgba(98,180,221,.05); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#111920; --surface:#19242e; --ink:#e6ecf1; --muted:#9db0bf; --line:#2b3946;
+  --accent:#62b4dd; --accent-soft:#17303f; --exp:#fb923c;
+  --good:#6cc47a; --good-soft:#163022; --warn:#f0b44c; --warn-soft:#3a2c12; --bad:#f07a7a; --bad-soft:#3a1c1e;
+  --grid:rgba(98,180,221,.05); color-scheme:dark}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16.5px;line-height:1.55;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1,h2,h3{font-family:var(--display);line-height:1.2;margin:0;text-wrap:balance}
+sup{color:var(--exp);font-weight:700;font-size:.68em;line-height:0}
+.rad{white-space:nowrap}.rad .rc{display:inline-block;line-height:1;border-top:.07em solid currentColor;padding:.1em .1em 0 .05em;margin-left:.01em}
+.vec{position:relative;display:inline-block;padding-top:.15em}.vec::before{content:"→";position:absolute;left:50%;top:-.62em;transform:translateX(-50%);font-size:.7em;line-height:1}
+.mat{font-variant-numeric:tabular-nums;white-space:nowrap}
+.top{position:sticky;top:0;z-index:10;background:var(--surface);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:10px max(16px,3vw)}
+.brand{font-family:var(--display);font-size:18px;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:10px}
+.brand i{font-style:normal;background:var(--accent);color:var(--surface);border-radius:8px;padding:2px 8px;font-size:15px}
+.nav{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.nav a{border:1px solid var(--line);border-radius:999px;padding:5px 12px;text-decoration:none;color:var(--ink);font-size:14.5px}
+.nav a.on{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.tchip{font-size:12.5px;border-radius:999px;padding:3px 9px;background:var(--warn-soft);color:var(--warn);font-weight:600}
+main{max-width:1120px;margin:0 auto;padding:22px max(16px,3vw) 60px}
+.lead{color:var(--muted);max-width:70ch;margin:6px 0 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:18px 0 28px}
+.tile{display:block;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;text-decoration:none;color:var(--ink)}
+.tile b{font-family:var(--display);font-size:18px;font-weight:500;display:block;margin-bottom:4px}
+.tile span{color:var(--muted);font-size:14.5px}
+.tile:hover{border-color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.lc{display:flex;gap:10px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-decoration:none;color:var(--ink)}
+.lc:hover{border-color:var(--accent)}
+.lc .no{font-family:var(--display);font-size:15px;min-width:2.2em;height:2.2em;border-radius:8px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
+.lc.as .no{background:var(--warn-soft);color:var(--warn)}
+.lc .t{font-size:14.5px;line-height:1.35}
+.lc .c{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--good);display:inline-block;margin-left:4px;vertical-align:middle}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.stack{display:grid;gap:14px}
+.crumb{font-size:14px;color:var(--muted);margin-bottom:8px}
+.crumb a{color:var(--muted)}
+.pill{display:inline-block;font-size:13px;border-radius:999px;padding:2px 10px;background:var(--accent-soft);color:var(--accent);font-weight:600}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.note{border-left:5px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;padding:12px 14px}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;font-size:15px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 14px;font-size:15px}
+.btn.p{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:600}
+.btn.s{font-size:14px;padding:5px 10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.items{display:grid;gap:12px;counter-reset:q}
+.item{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:9px}
+.item.ok{border-left-color:var(--good)} .item.no{border-left-color:var(--bad)}
+.q{font-size:17.5px;font-variant-numeric:tabular-nums}
+.q .n{color:var(--muted);margin-right:.35em;font-size:.9em}
+.q .src{font-size:12px;color:var(--muted);margin-left:.5em}
+.in{flex:0 1 200px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+.opt{border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:6px 12px;text-align:left}
+.opt.sel{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+.opt.right{background:var(--good-soft);border-color:var(--good)} .opt.bad{background:var(--bad-soft);border-color:var(--bad)}
+.fb{font-size:14.5px} .fb.g{color:var(--good)} .fb.b{color:var(--bad)}
+.sol{font-size:14.5px;background:var(--accent-soft);border-radius:8px;padding:8px 10px;font-variant-numeric:tabular-nums}
+.sol b{color:var(--accent)}
+.lnk{background:none;border:0;padding:0;color:var(--accent);text-decoration:underline;font-size:14.5px}
+.tbl{width:100%;border-collapse:collapse;font-size:14.5px}
+.tbl th,.tbl td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.tbl th{background:var(--accent-soft);font-weight:600}
+.scroll{overflow-x:auto}
+.score{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.big{font-family:var(--display);font-size:42px;font-variant-numeric:tabular-nums}
+.lv{font-weight:700;border-radius:8px;padding:4px 10px}
+.lv.A{background:var(--good-soft);color:var(--good)} .lv.B{background:var(--warn-soft);color:var(--warn)} .lv.C{background:var(--bad-soft);color:var(--bad)}
+.alist{display:grid;gap:8px}
+.arow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.arow b{font-weight:600}
+.arow small{color:var(--muted)}
+.muted{color:var(--muted)}
+.pager{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
+textarea.copy{width:100%;min-height:140px;font:13px/1.4 ui-monospace,Consolas,monospace;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--paper)}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;place-items:center;z-index:50;padding:16px}
+.dlg.on{display:grid}
+.dlg .card{max-width:380px;width:100%}
+
+.h1{font-size:27px;margin:6px 0 4px}
+.sec{font-size:20px;margin:26px 0 10px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.sec small{font-family:var(--body);font-size:14px;color:var(--muted);font-weight:400}
+.st{font-size:15px;line-height:1;margin-left:auto;flex:none}
+.st.m{color:#d99a00;font-weight:700} .st.p{color:var(--accent)} .st.n{color:var(--line)}
+.hero{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;align-items:stretch;margin-bottom:6px}
+.hero h1{font-size:30px}
+.stats{display:flex;gap:16px;margin-top:10px;flex-wrap:wrap}
+.stats span{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14.5px}
+.stats b{font-family:var(--display);color:var(--accent)}
+.cont{display:flex;flex-direction:column;gap:4px;justify-content:center;background:var(--accent);color:var(--surface);border-radius:14px;padding:18px 20px;text-decoration:none}
+.cont small{opacity:.85}
+.cont b{font-family:var(--display);font-size:20px;font-weight:500;line-height:1.25}
+.cont span{font-weight:600;margin-top:6px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.fc{display:flex;flex-direction:row-reverse;justify-content:flex-end;gap:8px;align-items:center;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--exp);border-radius:10px;padding:9px 12px;text-decoration:none;color:var(--ink);font-size:14.5px}
+.fc span:not(.st){flex:1}
+.fc:hover{border-color:var(--exp)}
+details.unit{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px 14px;margin-bottom:10px}
+details.unit[open]{padding-bottom:14px}
+details.unit summary{cursor:pointer;display:flex;gap:12px;align-items:center;padding:10px 0;list-style:none}
+details.unit summary::-webkit-details-marker{display:none}
+details.unit summary::before{content:"▸";color:var(--muted);transition:transform .15s}
+details.unit[open] summary::before{transform:rotate(90deg)}
+.uh{font-family:var(--display);font-size:17px;flex:1}
+.bar{width:90px;height:7px;border-radius:9px;background:var(--accent-soft);overflow:hidden;flex:none}
+.bar i{display:block;height:100%;background:#d99a00}
+details.unit summary small{color:var(--muted);min-width:3.2em;text-align:right}
+.hook{color:var(--muted);font-size:14.5px;margin:2px 0 10px}
+.lhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.stepper{display:flex;gap:6px;margin:14px 0;overflow-x:auto;position:sticky;top:57px;z-index:5;background:var(--paper);padding:6px 0}
+.stepper button{display:flex;gap:8px;align-items:center;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px 6px 6px;white-space:nowrap;font-size:15px}
+.stepper button span{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:13px}
+.stepper button.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.stepper button.on span{background:var(--accent);color:var(--surface)}
+.prose p,.prose ul{margin:.4em 0} .prose ul{padding-left:1.2em}
+.prose code{background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+.ex{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:10px}
+.steps{margin:0;padding-left:1.4em;display:grid;gap:6px;font-size:17px;font-variant-numeric:tabular-nums}
+.steps li{animation:fadein .35s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.exans{color:var(--good);font-size:16px}
+.twin{border-top:1px dashed var(--line);padding-top:10px}
+.twh{font-weight:600;margin-bottom:6px;color:var(--exp)}
+.dots{display:flex;gap:5px;align-items:center}
+.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);display:inline-block}
+.dots i.g{background:var(--good);border-color:var(--good)} .dots i.b{background:var(--bad);border-color:var(--bad)}
+.celebrate{margin-top:12px;background:#fff6dc;border:2px solid #d99a00;color:#5a4100;border-radius:12px;padding:14px;display:grid;gap:10px;animation:pop .4s ease}
+@keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
+.warnbox{margin-top:12px;background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:10px 12px}
+.okbox{margin-top:12px;background:var(--good-soft);color:var(--good);border-radius:10px;padding:10px 12px}
+.tkey{font-size:14px;background:var(--warn-soft);color:var(--ink);border-radius:8px;padding:6px 10px;margin-top:6px}
+.codebox{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--accent-soft);border-radius:10px;padding:10px 12px;margin-top:10px}
+.codebox.col{flex-direction:column;align-items:stretch;background:none;padding:0}
+textarea.copy.small{min-height:44px;flex:1 1 220px;font-size:12px}
+.chk{display:flex;gap:5px;align-items:center;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:4px 8px}
+.cycle{padding-left:1.2em;display:grid;gap:6px;max-width:80ch}
+/* widgets */
+.wg{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.wtitle{font-family:var(--display);font-size:17px;margin-bottom:8px}
+.wbody{display:grid;grid-template-columns:minmax(0,340px) 1fr;gap:16px;align-items:start}
+.wfig.full{grid-column:1/-1}
+.wsvg{width:100%;height:auto;display:block;background:var(--paper);border-radius:10px;touch-action:pan-y}
+.wsvg.wide{max-width:none}
+.wgr{stroke:var(--line);stroke-width:.6} .wax{stroke:var(--muted);stroke-width:1.2}
+.wlbl{fill:var(--ink);font-size:13px;font-family:var(--body)} .wtick{fill:var(--muted);font-size:10px;font-family:var(--body)}
+.wc1{stroke:var(--accent);stroke-width:2.6;fill:none} .wc2{stroke:var(--exp);stroke-width:2.6;fill:none} .wc3{stroke:var(--good);stroke-width:2;fill:none}
+.dash{stroke-dasharray:6 5} .thick{stroke-width:5} .nofill{fill:none}
+.wd1{fill:var(--accent)} .wd2{fill:var(--exp)}
+.wv1{stroke:var(--accent);stroke-width:3} .wv2{stroke:var(--exp);stroke-width:3} .wv3{stroke:var(--good);stroke-width:3.4}
+.wv1f{fill:var(--accent)} .wv2f{fill:var(--exp)} .wv3f{fill:var(--good)}
+.wfill{fill:var(--accent);opacity:.14}
+.wpoly0{fill:var(--accent);fill-opacity:.18;stroke:var(--accent);stroke-width:2}
+.wpoly1{fill:var(--exp);fill-opacity:.25;stroke:var(--exp);stroke-width:2}
+.wside{display:grid;gap:10px}
+.wsl{display:grid;gap:2px;font-size:14.5px}
+.wsl input{width:100%;accent-color:var(--accent)}
+.wsl b{font-family:var(--display);color:var(--exp)}
+.wbtns{display:flex;flex-wrap:wrap;gap:6px}
+.wbtns .on{background:var(--accent);color:var(--surface);border-color:var(--accent)}
+.wout{background:var(--accent-soft);border-radius:10px;padding:10px 12px;font-size:15px;line-height:1.6}
+.k2{color:var(--exp);font-weight:700} .k3{color:var(--good);font-weight:700}
+
+.teach{display:grid;gap:10px}
+.tbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 12px;position:sticky;top:0;z-index:5}
+.tstage{flex:1;min-width:200px}
+.ttime{font-family:var(--display);font-size:24px;font-variant-numeric:tabular-nums;min-width:4.2em;text-align:center}
+.ttime.big{font-size:44px;text-align:left}
+.ttime.over{color:var(--bad)}
+.tcount{color:var(--muted);font-size:14px}
+.tprog{display:flex;gap:3px;height:6px}
+.tprog i{border-radius:4px;background:var(--line)} .tprog i.d{background:var(--good)} .tprog i.c{background:var(--accent)}
+.tslide{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:26px 30px;min-height:68vh;font-size:clamp(18px,2.1vw,26px);line-height:1.5}
+.th{font-size:clamp(26px,3.2vw,42px);margin:8px 0 12px}
+.th small{font-family:var(--body);font-size:.45em;color:var(--muted);font-weight:400}
+.tl{font-size:1em} .tl.big{font-size:1.2em}
+.tslide h3{font-size:.95em;margin:16px 0 6px;color:var(--accent)}
+.crit{margin:0;padding-left:1.3em} .tq{padding-left:1.3em;display:grid;gap:14px}
+.tq .rv{color:var(--good);font-size:.85em;margin-top:4px}
+.steps.big{font-size:1.1em;gap:10px}
+.q2{font-family:var(--body);font-weight:400}
+.mist li{margin:8px 0}
+.url{color:var(--accent);word-break:break-all}
+.lvbox{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.tslide .wg{font-size:16px}
+.tstrip{margin:4px 0 6px;gap:8px}
+#pick{place-items:center}
+.pickcard{background:var(--surface);border-radius:20px;padding:30px 40px;display:grid;gap:16px;text-align:center;min-width:min(90vw,460px)}
+.pname{font-family:var(--display);font-size:clamp(36px,6vw,64px);color:var(--muted)}
+.pname.final{color:var(--accent);animation:pop .4s ease}
+.btn.on{background:var(--accent);color:var(--surface);border-color:var(--accent)}
+
+/* board */
+.boardmode .top{display:none}
+.board{display:grid;gap:18px;min-height:85vh;align-content:start}
+.bq{font-size:clamp(26px,4.2vw,48px);line-height:1.35;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:28px 30px;font-variant-numeric:tabular-nums}
+.bn{display:inline-grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;background:var(--accent);color:var(--surface);font-size:.6em;margin-right:.5em;vertical-align:middle}
+.bopts{display:flex;flex-wrap:wrap;gap:12px 30px;font-size:.8em;margin-top:14px}
+.bans{font-size:clamp(20px,3vw,34px);background:var(--good-soft);border-radius:14px;padding:16px 22px}
+.bsol{font-size:.8em}
+.bctl .btn{font-size:20px;padding:10px 22px}
+@media (max-width:720px){.h1{font-size:22px}.hero h1{font-size:25px}.lead{font-size:15px}.note{line-height:1.85}.hero{grid-template-columns:1fr}.wbody{grid-template-columns:1fr}.stepper{top:0}.top{position:static}.q{font-size:17px}.bar{width:50px}}
+
+@media print{.top,.pager,.noprint{display:none!important} body{background:#fff}}
+@media (max-width:640px){.nav{margin-left:0}.big{font-size:34px}}
+@media (prefers-reduced-motion:no-preference){.item,.card{transition:border-color .15s}}
+.lvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-bottom:22px}
+.lvc{display:flex;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;text-decoration:none;color:var(--ink)}
+.lvc:hover{border-color:var(--accent)}
+.lvc>span:last-child{display:grid;gap:3px;flex:1}
+.lvc small{color:var(--muted)}
+.lvb{font-family:var(--display);font-size:26px;width:54px;height:54px;border-radius:14px;display:grid;place-items:center;color:#fff;flex:none}
+.lv-A .lvb{background:#2f7d3a}.lv-C .lvb{background:#0a5f8a}.lv-D .lvb{background:#6b4fa3}.lv-E .lvb{background:#c2410c}.lv-F .lvb{background:#a11d48}.lv-S .lvb{background:#7a6a1f}.lv-T .lvb{background:#4b5563}
+.lvb.sch{background:#0e7490}
+.lvc .bar{width:100%}
+.warnt{color:var(--warn)!important;font-weight:600}
+.daily .item{margin-top:6px}
+.daily select,form select{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+.tgrid .no{color:#fff}
+.ar-a{background:#0a5f8a!important;color:#fff!important}.ar-n{background:#6b4fa3!important;color:#fff!important}.ar-c{background:#c2410c!important;color:#fff!important}.ar-g{background:#2f7d3a!important;color:#fff!important}.ar-l{background:#a15c00!important;color:#fff!important}.ar-m{background:#4b5563!important;color:#fff!important}
+.pill.gray{background:var(--line);color:var(--ink)}
+.hint{font-size:15px;background:var(--warn-soft);border-radius:8px;padding:8px 10px}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.sgrid ul{margin:6px 0 0;padding-left:1.1em}
+form label{display:grid;gap:4px;font-size:15px}
+.in.wide{width:100%;flex:none}
+.ex{margin:14px 0}.ex .pill,.ex .btn{justify-self:start}
+.lead{max-width:75ch}
+.schoolbar{display:grid;gap:4px;text-decoration:none;color:var(--ink);border-left:5px solid #0e7490;margin-bottom:12px}
+.schoolbar span{color:var(--muted)}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .15em;line-height:1.25}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .2em .05em}
+.fr>span:last-child{padding:.05em .2em 0}
+.fr .fr{font-size:.9em}
+.mx{display:inline-grid;grid-template-columns:repeat(2,auto);gap:0 .7em;padding:.1em .45em;border-left:1.6px solid currentColor;border-right:1.6px solid currentColor;border-radius:9px;vertical-align:middle;text-align:center;line-height:1.3}
+.mx.c1{grid-template-columns:auto}
+.sys{display:inline-flex;flex-direction:column;border-left:2px solid currentColor;border-radius:8px 0 0 8px;padding:.1em 0 .1em .5em;vertical-align:middle;line-height:1.5}
+.fig{display:block;max-width:300px;width:100%;margin:8px 0;color:var(--ink)}
+.pts{color:var(--muted);font-size:.85em}
+.tnote{font-size:14.5px;background:var(--warn-soft);border-radius:8px;padding:8px 10px}
+.q sub{font-size:.7em}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#home"><i>Σ</i>Олимпиадын бэлтгэл</a>
+  <nav class="nav" aria-label="Үндсэн цэс">
+    <a href="#home" data-v="home">Нүүр</a>
+    <a href="#level-C" data-v="levels">Түвшин</a>
+    <a href="#school" data-v="school">Анги нийтийн</a>
+    <a href="#mock" data-v="mock">Сорил</a>
+    <a href="#strategies" data-v="strategies">Бодох арга</a>
+    <a href="#resources" data-v="resources">Эх сурвалж</a>
+    <a href="#mybank" data-v="mybank">Миний сан</a>
+  </nav>
+</header>
+<main id="app"></main>
+<script>
+/* Олимпиадын бэлтгэл — түвшин, сэдэв, бодлого.
+   p: {q: бодлого, a: тоон хариу (байхгүй бол баталгааны бодлого), h: сануулга, s: бодолт} */
+const LEVELS=[
+{id:"A",name:"Бага анги",grades:"1–4-р анги",desc:"Логик сэтгэлгээ, зүй тогтол, тоолох, энгийн дүрс. Тоглоом шиг сонирхолтой бодлогоор математикт дуртай болгоно.",topics:[
+ {id:"A1",t:"Логик бодлого",area:"Логик",idea:`<p>Логик бодлогод мэдээллээ <b>хүснэгтэд</b> бичиж, боломжгүй хувилбаруудыг нэг нэгээр нь хасна. Үлдсэн цорын ганц хувилбар нь хариу.</p><p>«Үнэн хэлэгч, худалч» бодлогод «хэрэв энэ хүн үнэн хэлсэн бол юу болох вэ?» гэж таамаглаад зөрчил гарах эсэхийг шалгана.</p>`,
+  ex:{q:"Бат, Дорж, Сараа гурвын нэг нь алим, нэг нь банана, нэг нь жүрж идсэн. Бат алим идээгүй. Дорж банана идээгүй. Сараа алим ч, банана ч идээгүй. Хэн юу идсэн бэ?",s:"Сараа алим, банана идээгүй тул жүрж идсэн. Үлдсэн нь алим ба банана. Бат алим идээгүй тул банана, Дорж алим идсэн."},
+  ps:[
+   {q:"Таван хүүхэд дараалан зогсов. Тэмүүлэн Ануугаас өмнө, Ану Болдоос өмнө, Болд Сараагаас өмнө зогсож байгаа бөгөөд Дулмаа хамгийн сүүлд зогсжээ. Тэмүүлэн хэддүгээрт зогсож байна вэ?",a:"1",h:"Дулмааг хасаад үлдсэн дөрвийг дарааллаар нь бич.",s:"Тэмүүлэн → Ану → Болд → Сараа → Дулмаа. Тэмүүлэн 1-д зогсож байна."},
+   {q:"Шуудайнд 10 улаан, 10 цэнхэр бээлий бий. Харанхуйд хамгийн цөөндөө хэдэн бээлий авбал ижил өнгийн хоёр бээлий заавал гарах вэ?",a:"3",h:"Хамгийн «азгүй» тохиолдлыг бод.",s:"2 бээлий авахад өөр өнгөтэй байж болно. 3 дахь бээлий аль нэг өнгөтэй давхцана."},
+   {q:"Гурван хайрцагт «алим», «жүрж», «холимог» гэсэн шошго наасан ч шошго бүр буруу байжээ. Ганц хайрцагнаас ганц жимс гаргаж хараад бүх хайрцгийн агуулгыг мэдэж болох уу? Аль хайрцгаас гаргах вэ?",h:"«Холимог» шошготой хайрцаг үнэндээ юу байж болох вэ?",s:"«Холимог» шошготой хайрцгаас гаргана. Шошго буруу тул тэнд зөвхөн нэг төрлийн жимс бий, жишээ нь алим. Тэгвэл «жүрж» шошготой хайрцаг жүрж биш, алим ч биш (алим аль хэдийн олдсон) тул холимог. Үлдсэн «алим» шошготой хайрцагт жүрж байна."},
+   {q:"Нэг аралд үргэлж үнэн хэлдэг баатрууд, үргэлж худал хэлдэг худалчид амьдардаг. А нь «Бид хоёулаа худалч» гэв. А, Б хоёр хэн бэ?",h:"А баатар байж болох уу?",s:"А баатар бол үнэн хэлсэн тул өөрөө худалч болж, зөрчил гарна. Тиймээс А худалч, түүний үг худал. Хоёулаа худалч биш тул Б баатар."},
+   {q:"Зургаан шүдэнзээр тал нь нэг шүдэнзтэй тэнцүү 4 гурвалжин хийх боломжтой юу?",h:"Ширээн дээр биш, огторгуйд бод.",s:"Боломжтой: гурвалжин пирамид (тетраэдр) хийнэ. Түүний 4 тал бүгд тэгш талт гурвалжин, 6 ирмэгтэй."}]},
+ {id:"A2",t:"Зүй тогтол, дараалал",area:"Алгебр",idea:`<p>Дарааллын гишүүдийн <b>ялгавар</b>, <b>харьцаа</b>-г олж зүй тогтлыг илрүүлнэ. Квадрат тоо (1, 4, 9, 16…), Фибоначчийн дараалал (өмнөх хоёрын нийлбэр) зэрэг түгээмэл загваруудыг таньж сур.</p>`,
+  ex:{q:"2, 5, 8, 11, … дарааллын 10 дахь гишүүн хэд вэ?",s:"Гишүүн бүр 3-аар нэмэгдэнэ. 10 дахь гишүүн: 2 + 9·3 = 29."},
+  ps:[
+   {q:"1, 4, 9, 16, 25, … дарааллын дараагийн гишүүн хэд вэ?",a:"36",h:"1·1, 2·2, 3·3 …",s:"Квадрат тоонууд: 6·6 = 36."},
+   {q:"1, 1, 2, 3, 5, 8, … дарааллын дараагийн хоёр гишүүний нийлбэр хэд вэ?",a:"34",h:"Гишүүн бүр өмнөх хоёрын нийлбэр.",s:"Дараагийнх нь 13, 21. Нийлбэр 34."},
+   {q:"3, 6, 12, 24, … дарааллын 7 дахь гишүүн хэд вэ?",a:"192",h:"Гишүүн бүр 2 дахин өсдөг.",s:"3, 6, 12, 24, 48, 96, 192."},
+   {q:"Шүдэнзээр эгнээ дөрвөлжин хийв: 1 дөрвөлжинд 4, 2 дөрвөлжинд 7, 3 дөрвөлжинд 10 шүдэнз орсон. 10 дөрвөлжинд хэдэн шүдэнз орох вэ?",a:"31",h:"Дөрвөлжин бүр хэдэн шүдэнз нэмдэг вэ?",s:"Эхний дөрвөлжин 4, дараагийнх бүр 3 шүдэнз нэмнэ: 4 + 9·3 = 31."},
+   {q:"1 + 2 + 3 + … + 100 нийлбэрийг ол.",a:"5050",h:"Эхний ба сүүлийн тоог хосло.",s:"1 + 100, 2 + 99, … нийт 50 хос, хос бүр 101. 50·101 = 5050."}]},
+ {id:"A3",t:"Тоо ба цифр",area:"Тооны онол",idea:`<p>Тоог <b>цифрүүдээр нь</b> задалж бод: хоёр оронтой тоо = 10·(аравтын цифр) + (нэгжийн цифр). Цифрийг тоолохдоо нэгж, аравт гэх мэт орон бүрийг тусад нь тоол.</p>`,
+  ex:{q:"Цифрүүдийнх нь нийлбэр 5 байх хоёр оронтой хэдэн тоо байдаг вэ?",s:"14, 23, 32, 41, 50 — нийт 5 тоо."},
+  ps:[
+   {q:"1-ээс 100 хүртэлх тоог бичихэд «7» цифр хэдэн удаа бичигдэх вэ?",a:"20",h:"Нэгжийн оронд, аравтын оронд тусад нь тоол.",s:"Нэгжийн оронд: 7, 17, …, 97 — 10 удаа. Аравтын оронд: 70–79 — 10 удаа. Нийт 20."},
+   {q:"Бүх цифр нь ялгаатай, хамгийн их гурван оронтой тэгш тоо хэд вэ?",a:"986",h:"Эхний хоёр цифрийг аль болох том сонго.",s:"9, 8-ыг эхэнд тавина. Сүүлийн цифр тэгш, 9, 8-аас ялгаатай хамгийн их нь 6. "},
+   {q:"1-ээс 50 хүртэлх тоог дараалан бичихэд нийт хэдэн цифр бичигдэх вэ?",a:"91",h:"Нэг оронтой, хоёр оронтой тоог тусад нь тоол.",s:"1–9: 9 цифр. 10–50: 41 тоо × 2 = 82. Нийт 91."},
+   {q:"Хоёр оронтой тоо нь цифрүүдийнхээ нийлбэрээс яг 4 дахин их байдаг. Ийм хэдэн тоо байх вэ?",a:"4",h:"10a + b = 4(a + b) гэж бич.",s:"10a + b = 4a + 4b → 6a = 3b → b = 2a. Тоонууд: 12, 24, 36, 48 — 4 тоо."},
+   {q:"Хоёр тооны нийлбэр 10, ялгавар 4. Тэдгээрийн үржвэр хэд вэ?",a:"21",h:"Их тоо = (нийлбэр + ялгавар) : 2.",s:"Их тоо (10 + 4) : 2 = 7, бага тоо 3. Үржвэр 21."}]},
+ {id:"A4",t:"Тоолох",area:"Комбинаторик",idea:`<p><b>Үржих дүрэм:</b> эхний сонголт m янз, хоёр дахь нь n янз бол хамт m·n янз. Бүх хувилбарыг <b>системтэйгээр</b> (мод зурж, хүснэгт хийж) бичвэл алгасахгүй.</p>`,
+  ex:{q:"3 цамц, 2 өмдийг хэдэн янзаар хослуулан өмсөх вэ?",s:"Цамц бүрт 2 өмд: 3·2 = 6 янз."},
+  ps:[
+   {q:"4 хүн бүр бусадтай нэг удаа гар барив. Нийт хэдэн удаа гар барьсан бэ?",a:"6",h:"Хүн бүр 3 хүнтэй гар барина, гэхдээ нэг гар барилтыг хоёр тоолно.",s:"4·3 : 2 = 6."},
+   {q:"1, 2, 3 цифрээр (давтахгүйгээр) хэдэн гурван оронтой тоо зохиож болох вэ?",a:"6",h:"Эхний оронд 3 сонголт, дараагийнхад 2…",s:"3·2·1 = 6: 123, 132, 213, 231, 312, 321."},
+   {q:"3×3 торон дээр нийт хэдэн квадрат байдаг вэ? (Бүх хэмжээтэй)",a:"14",h:"1×1, 2×2, 3×3 квадратыг тусад нь тоол.",s:"1×1: 9, 2×2: 4, 3×3: 1. Нийт 14."},
+   {q:"Ангийн 20 хүүхдээс 12 нь хөл бөмбөг, 10 нь сагсан бөмбөг тоглодог, 4 нь аль алийг нь тоглодог. Аль алийг нь тоглодоггүй хэдэн хүүхэд байна вэ?",a:"2",h:"Хоёр тойрог зур (Венийн диаграм).",s:"Ядаж нэгийг тоглодог: 12 + 10 − 4 = 18. Тоглодоггүй: 20 − 18 = 2."},
+   {q:"Шатаар нэг алхамд 1 эсвэл 2 шат өгсөнө. 5 шаттай шатаар хэдэн янзаар өгсөх вэ?",a:"8",h:"1, 2, 3 шаттай үед хэдэн янз байгааг ол, зүй тогтол хай.",s:"1 шат: 1, 2 шат: 2, 3 шат: 3, 4 шат: 5, 5 шат: 8 (өмнөх хоёрын нийлбэр)."}]},
+ {id:"A5",t:"Дүрс ба хэмжилт",area:"Геометр",idea:`<p>Периметр — хүрээний урт, талбай — дотор нь багтах 1×1 квадратын тоо. Нийлмэл дүрсийг энгийн дүрсүүдэд <b>хувааж</b> эсвэл том дүрснээс <b>хасаж</b> бод.</p>`,
+  ex:{q:"Тал нь 5 см квадратын периметр, талбайг ол.",s:"Периметр 4·5 = 20 см, талбай 5·5 = 25 см²."},
+  ps:[
+   {q:"Урт нь 8, өргөн нь 5 тэгш өнцөгтийг 1×1 квадратуудад хуваавал хэдэн квадрат гарах вэ?",a:"40",h:"Эгнээ бүрт хэдэн квадрат вэ?",s:"5 эгнээ × 8 = 40."},
+   {q:"Тэгш өнцөгтийн периметр 24 см, урт нь өргөнөөсөө 2 дахин урт. Талбайг ол.",a:"32",h:"Урт + өргөн = 12.",s:"Өргөн x, урт 2x: 3x = 12 → x = 4. Талбай 4·8 = 32 см²."},
+   {q:"3×3×3 шооны бүх талыг будаад 1×1×1 жижиг шоонуудад хуваав. Яг 2 тал нь будагдсан хэдэн жижиг шоо байх вэ?",a:"12",h:"Ийм шоо том шооны ирмэг дээр, булангаас бусад газар байрлана.",s:"Том шоо 12 ирмэгтэй, ирмэг бүрийн дунд 1 ийм шоо: 12."},
+   {q:"Цаг яг 3:00 болж байхад цагийн хоёр зүү хооронд хэдэн градусын өнцөг үүсгэх вэ?",a:"90",h:"Цагийн нүүр 12 хэсэг, бүтэн эргэлт 360°.",s:"Нэг цагийн зай 360° : 12 = 30°. 3 цаг: 90°."},
+   {q:"1 см урт шүдэнзээр 4×4 хэмжээтэй торон квадрат хийв. Нийт хэдэн шүдэнз хэрэгтэй вэ?",a:"40",h:"Хэвтээ ба босоо шугамуудыг тусад нь тоол.",s:"Хэвтээ 5 шугам × 4 = 20, босоо мөн 20. Нийт 40."}]},
+ {id:"A6",t:"Текст бодлого",area:"Алгебр",idea:`<p>Бодлогын нөхцөлийг <b>зураг</b> эсвэл <b>хүснэгт</b>-ээр дүрсэл. Мэдэхгүй хэмжигдэхүүнийг «хайрцаг»-аар тэмдэглээд нөхцөлөөс тэнцэл зохио. Хариугаа нөхцөлд орлуулж шалга.</p>`,
+  ex:{q:"Ээж 30 настай, хүү 6 настай. Хэдэн жилийн дараа ээж хүүгээсээ 3 дахин ах болох вэ?",s:"x жилийн дараа: 30 + x = 3(6 + x) → 30 + x = 18 + 3x → x = 6. Шалгах: 36 = 3·12 ✓."},
+  ps:[
+   {q:"Тахиа, хонь нийт 10 толгой, 28 хөлтэй. Хэдэн хонь байна вэ?",a:"4",h:"Бүгд тахиа байсан бол хэдэн хөл байх вэ?",s:"Бүгд тахиа бол 20 хөл. Илүү 8 хөл — хонь бүр 2 хөл нэмдэг тул 4 хонь."},
+   {q:"Эмгэн хумс 10 м өндөр ханаар өдөртөө 3 м авирч, шөнө 2 м гулсдаг. Хэд дэх өдөр ханын орой дээр гарах вэ?",a:"8",h:"Сүүлийн өдөр гулсахгүй!",s:"7 хоногийн эцэст 7 м-т байна. 8 дахь өдөр 3 м авирч 10 м-т хүрнэ."},
+   {q:"Хоёр тооны нийлбэр 20, ялгавар 4. Их тоо хэд вэ?",a:"12",h:"(нийлбэр + ялгавар) : 2",s:"(20 + 4) : 2 = 12."},
+   {q:"Нэг харандаа, нэг үзэг хамт 1500₮. Үзэг харандаанаас 900₮-өөр үнэтэй. Харандаа хэдэн төгрөг вэ?",a:"300",h:"Үзгийн үнийг харандаагаар илэрхийл.",s:"Харандаа x, үзэг x + 900: 2x + 900 = 1500 → x = 300₮."},
+   {q:"Галт тэрэг цагт 60 км хурдтай 2 цаг 30 минут явав. Хэдэн км замыг туулсан бэ?",a:"150",h:"30 минут = цагийн хагас.",s:"60·2,5 = 150 км."}]}
+]},
+{id:"C",name:"C ангилал",grades:"5–6-р анги",desc:"Хуваагдах шинж, тэгш ба сондгой, тагтааны үүрний зарчим, тоолох арга, талбай, тоглоомын стратеги.",topics:[
+ {id:"C1",t:"Хуваагдах шинж",area:"Тооны онол",idea:`<p>3 ба 9-д хуваагдах шинж — цифрүүдийн нийлбэр; 4 — сүүлийн хоёр цифр; 5 — сүүлийн цифр 0 эсвэл 5; 11 — цифрүүдийн ээлжлэн нийлбэр. ХИЕХ(a, b)·ХБЕХ(a, b) = a·b.</p><p>Сүүлийн цифрийг олохдоо зэргийн сүүлийн цифрүүд <b>үелэн давтагддагийг</b> ашигла.</p>`,
+  ex:{q:"4□7 гурван оронтой тоо 9-д хуваагддаг бол □ ямар цифр вэ?",s:"4 + □ + 7 = 11 + □ нь 9-д хуваагдах ёстой → □ = 7. Тоо 477."},
+  ps:[
+   {q:"1-ээс 100 хүртэлх тоонуудын хэд нь 3-т ч, 5-д ч хуваагдахгүй вэ?",a:"53",h:"Хуваагддагийг тоолоод хас. 15-д хуваагддагийг хоёр удаа хасахгүй байхыг анхаар.",s:"3-т: 33, 5-д: 20, 15-д: 6. Ядаж нэгд хуваагддаг: 33 + 20 − 6 = 47. Хуваагддаггүй: 100 − 47 = 53."},
+   {q:"ХИЕХ(12, 18) + ХБЕХ(12, 18) хэд вэ?",a:"42",h:"12 = 2²·3, 18 = 2·3².",s:"ХИЕХ = 6, ХБЕХ = 36. Нийлбэр 42."},
+   {q:"1·2·3·…·10 үржвэр хэдэн тэгээр төгсөх вэ?",a:"2",h:"Тэг бүр 2·5-аас үүснэ. 5-ын үржигдэхүүнийг тоол.",s:"5 ба 10-д нэг нэг 5 байна: 3 628 800 нь 2 тэгээр төгсөнө."},
+   {q:"3¹⁰⁰ тоо ямар цифрээр төгсөх вэ?",a:"1",h:"3, 9, 27, 81, 243 … сүүлийн цифрийг бич.",s:"Сүүлийн цифр 3, 9, 7, 1 гэж 4-өөр үелнэ. 100 нь 4-т хуваагдах тул 1."},
+   {q:"2025 ширхэг «1» цифрээс тогтох 111…1 тоог 3-т хуваахад үлдэгдэл хэд вэ?",a:"0",h:"Цифрүүдийн нийлбэр.",s:"Цифрүүдийн нийлбэр 2025 нь 3-т хуваагдана. Үлдэгдэл 0."}]},
+ {id:"C2",t:"Тэгш ба сондгой",area:"Тооны онол",idea:`<p>Тэгш + тэгш = тэгш, сондгой + сондгой = тэгш, тэгш + сондгой = сондгой. Олон бодлогод «юу ч хийсэн <b>тэгш, сондгой нь өөрчлөгдөхгүй</b>» гэдгийг ашиглан «боломжгүй» гэж баталдаг.</p>`,
+  ex:{q:"1, 2, …, 10 тоонуудын өмнө «+» эсвэл «−» тавьж нийлбэрийг 0 болгож болох уу?",s:"1 + 2 + … + 10 = 55 сондгой. Нэг тооны тэмдгийг солиход нийлбэр тэгш тоогоор (2k) өөрчлөгдөнө, тиймээс үргэлж сондгой. 0 тэгш тул боломжгүй."},
+  ps:[
+   {q:"Шатрын самбарын эсрэг хоёр булангийн нүдийг хасав. Үлдсэн 62 нүдийг 1×2 хэмжээтэй 31 домино-гоор хучиж болох уу?",h:"Самбарын өнгийг ашигла.",s:"Болохгүй. Эсрэг булангийн хоёр нүд ижил өнгөтэй тул үлдсэн нь 32 нэг өнгийн, 30 нөгөө өнгийн нүд. Домино бүр нэг цагаан, нэг хар нүд хучдаг тул 31 домино 31 + 31 нүд хучих ёстой — зөрчил."},
+   {q:"5 хүн тус бүр яг 3 хүнтэй гар барьсан байж болох уу?",h:"Гар барилт бүрт хоёр хүн оролцдог.",s:"Болохгүй. Бүх хүний гар барилтын тооны нийлбэр 5·3 = 15 сондгой. Гэтэл гар барилт бүрийг хоёр тоолдог тул нийлбэр тэгш байх ёстой."},
+   {q:"Самбарт 1-ээс 10 хүртэлх тоо бичжээ. Дурын хоёр тоог арилгаж, тэдгээрийн ялгаврын модулийг бичнэ. Эцэст ганц тоо үлдэхэд тэр нь тэгш үү, сондгой юу?",h:"Бүх тооны нийлбэрийн тэгш, сондгой байдал хэрхэн өөрчлөгдөх вэ?",s:"a + b ба |a − b| тэгш, сондгой нь ижил. Тиймээс нийлбэрийн тэгш, сондгой байдал өөрчлөгдөхгүй. Анх 55 сондгой тул үлдсэн тоо сондгой."},
+   {q:"Гурван оронтой тоонуудын хэд нь цифрүүдийнхээ нийлбэр тэгш байдаг вэ?",a:"450",h:"Эхний хоёр цифрийг тогтоогоод сүүлийн цифрийг сонго.",s:"Эхний хоёр цифр 90 янз. Тэдгээр бүрт сүүлийн цифрийн яг 5 нь нийлбэрийг тэгш болгоно. 90·5 = 450."},
+   {q:"1 + 2 + … + 2025 нийлбэр тэгш үү, сондгой юу?",h:"1-ээс n хүртэлх сондгой тооны тоог ол.",s:"1-ээс 2025 хүртэл 1013 сондгой тоо бий. Сондгой тооны сондгой ширхгийн нийлбэр сондгой. Хариу: сондгой."}]},
+ {id:"C3",t:"Тагтааны үүрний зарчим",area:"Комбинаторик",idea:`<p>n үүрэнд n + 1 тагтаа байвал ядаж нэг үүрэнд 2 тагтаа байна. Ерөнхий хэлбэр: n үүрэнд kn + 1 тагтаа бол нэг үүрэнд ядаж k + 1.</p><p>Гол нь юуг «үүр», юуг «тагтаа» гэж үзэхээ зөв сонгох.</p>`,
+  ex:{q:"13 хүний ядаж хоёр нь нэг сард төрсөн гэж батал.",s:"12 сар — 12 үүр, 13 хүн — 13 тагтаа. Тиймээс нэг сард ядаж 2 хүн төрсөн."},
+  ps:[
+   {q:"Шургуулганд 5 өнгийн оймс бий. Харанхуйд хамгийн цөөндөө хэдэн оймс авбал ижил өнгийн хос заавал гарах вэ?",a:"6",h:"Өнгө бүрээс нэгийг авсан хамгийн муу тохиолдол.",s:"5 оймс бүгд өөр өнгөтэй байж болно. 6 дахь нь аль нэгтэй давхцана."},
+   {q:"Долоо хоногийн нэг гарагт гурав нь төрсөн байх нь баталгаатай байхын тулд хамгийн цөөндөө хэдэн хүн байх ёстой вэ?",a:"15",h:"7 үүр, үүр бүрт 2 хүнээс илүүгүй байж болох хамгийн их тоо.",s:"7·2 = 14 хүн гараг бүрт хоёр хоёроор байж болно. 15 дахь хүн гурав дахь нь болно."},
+   {q:"Ангийн 30 сурагч диктант бичихэд хамгийн олон алдаа 13 байжээ. Ижил тооны алдаа гаргасан 3-аас доошгүй сурагч бий гэж батал.",h:"Алдааны тоо 0-ээс 13 хүртэл — хэдэн үүр вэ?",s:"Алдааны тоо 0, 1, …, 13 — 14 үүр. Үүр бүрт 2 хүн байсан ч 28 хүн. 30 > 28 тул нэг үүрэнд ядаж 3 сурагч."},
+   {q:"1-ээс 10 хүртэлх тооноос 6-г сонговол нийлбэр нь 11 байх хоёр тоо заавал байна гэж батал.",h:"Нийлбэр нь 11 байх хосуудыг үүр болго.",s:"Үүрүүд: (1, 10), (2, 9), (3, 8), (4, 7), (5, 6) — 5 үүр. 6 тоо сонговол хоёр нь нэг үүрэнд орж, нийлбэр нь 11."},
+   {q:"Тал нь 2 квадратад 5 цэг тавьжээ. Хоорондын зай нь √2-оос ихгүй хоёр цэг заавал байна гэж батал.",h:"Квадратыг 4 жижиг квадратад хуваа.",s:"Квадратыг тал нь 1 дөрвөн квадратад хуваана. 5 цэгийн хоёр нь нэг жижиг квадратад орно. Түүний хамгийн хол хоёр цэгийн зай нь диагональ √2."}]},
+ {id:"C4",t:"Тоолох арга",area:"Комбинаторик",idea:`<p>Сэлгэмэл: n зүйлийг эгнүүлэх n! = 1·2·…·n янз. Хэсэглэл: n-ээс k-г сонгох C(n, k) = n! / (k!·(n − k)!) янз. Давтагдсан зүйлтэй үед давтагдлын тооны факториалд хуваана.</p>`,
+  ex:{q:"1, 2, 3, 4, 5 цифрээр (давтахгүй) хэдэн гурван оронтой тоо зохиох вэ?",s:"5·4·3 = 60."},
+  ps:[
+   {q:"0, 1, 2, 3 цифрээр (давтахгүй) хэдэн гурван оронтой тоо зохиох вэ?",a:"18",h:"Эхний цифр 0 байж болохгүй.",s:"Эхний оронд 3, дараагийнхад 3, сүүлийнхэд 2 сонголт: 3·3·2 = 18."},
+   {q:"8 хүн шатрын тэмцээнд оролцож, хүн бүр бусадтай нэг удаа тоглов. Нийт хэдэн тоглолт болсон бэ?",a:"28",h:"8-аас 2-ыг сонгох.",s:"C(8, 2) = 8·7 : 2 = 28."},
+   {q:"«ТООН» үгийн үсгүүдийн байрыг сэлгэж хэдэн «үг» гаргах вэ? (утгагүй ч болно)",a:"12",h:"Хоёр «О» ижил.",s:"4! : 2! = 24 : 2 = 12."},
+   {q:"4 цамц, 3 өмд, 2 гутлаар хэдэн янзаар хувцаслах вэ?",a:"24",h:"Үржих дүрэм.",s:"4·3·2 = 24."},
+   {q:"Хавтгайд 6 цэг өгөгдсөн, тэдгээрийн аль ч гурав нь нэг шулуун дээр оршдоггүй. Орой нь эдгээр цэгүүд дээр байх хэдэн гурвалжин байна вэ?",a:"20",h:"6-аас 3-ыг сонгох.",s:"C(6, 3) = 20."}]},
+ {id:"C5",t:"Талбай, периметр",area:"Геометр",idea:`<p>Дүрсийг хэсэгт хуваах, нэмж бүтээх, хасах аргаар талбайг ол. Тэгш өнцөгт гурвалжны талбай = катетуудын үржвэрийн хагас. Хувиар өөрчлөгдөх бодлогод коэффициентуудыг үржүүл.</p>`,
+  ex:{q:"6×4 тэгш өнцөгтийн нэг булангаас 2×2 квадрат хасав. Үлдсэн дүрсийн талбай, периметрийг ол.",s:"Талбай 24 − 4 = 20. Хассан булангийн хоёр тал дотогшоо орсон ч урт нь ижил тул периметр өөрчлөгдөхгүй: 20."},
+  ps:[
+   {q:"Квадратын периметр 36. Талбай нь хэд вэ?",a:"81",h:"Эхлээд талыг ол.",s:"Тал 9, талбай 81."},
+   {q:"Тэгш өнцөгт гурвалжны катетууд 6 ба 8. Талбайг ол.",a:"24",h:"Катетуудын үржвэрийн хагас.",s:"6·8 : 2 = 24."},
+   {q:"Тэгш өнцөгтийн урт 20%-иар нэмэгдэж, өргөн 20%-иар буурав. Талбай хэдэн хувиар өөрчлөгдөх вэ? (Буурвал хасах тэмдэгтэй бич.)",a:"-4",h:"1,2·0,8 = ?",s:"1,2·0,8 = 0,96, өөрөөр хэлбэл талбай 4%-иар буурна: −4."},
+   {q:"Талбай нь 36, талууд нь бүхэл тоо байх тэгш өнцөгтүүдийн хамгийн бага периметр хэд вэ?",a:"24",h:"36-г хоёр тооны үржвэрээр бичих бүх аргыг бич.",s:"1×36, 2×18, 3×12, 4×9, 6×6. Хамгийн бага периметр 6×6 квадратынх: 24."},
+   {q:"Квадратыг гурван параллель шулуунаар 4 ижил тэгш өнцөгтөд хуваав. Нэг тэгш өнцөгтийн периметр 20 бол квадратын тал хэд вэ?",a:"8",h:"Тэгш өнцөгтийн талууд s ба s/4.",s:"2(s + s/4) = 20 → 2,5s = 20 → s = 8."}]},
+ {id:"C6",t:"Тоглоом ба стратеги",area:"Комбинаторик",idea:`<p><b>Ялагч байрлал</b> олох: төгсгөлөөс эхлэн ухрах. «Хожигдох» байрлалаас хийсэн аль ч нүүдэл «ялах» байрлалд хүргэнэ.</p><p><b>Тэгш хэмийн стратеги:</b> хоёр дахь тоглогч эхний тоглогчийн нүүдлийг тэгш хэмээр давтана.</p>`,
+  ex:{q:"Ширээн дээр 15 чулуу бий. Хоёр тоглогч ээлжлэн 1, 2 эсвэл 3 чулуу авна. Сүүлийн чулууг авсан нь ялна. Эхлэгч яаж ялах вэ?",s:"Өрсөлдөгчдөө 4-т хуваагдах тоо үлдээх хэрэгтэй. Эхлээд 3 авч 12 үлдээнэ. Дараа нь өрсөлдөгч k авбал өөрөө 4 − k авна."},
+  ps:[
+   {q:"Дээрх дүрмээр (1, 2, 3 чулуу) 20 чулуутай тоглоход эхлэгч ялж чадах уу?",h:"20 нь 4-т хуваагддаг.",s:"Чадахгүй. Хоёр дахь тоглогч эхлэгчийн k чулууны дараа 4 − k авч, үргэлж 4-т хуваагдах тоо үлдээнэ, эцэст сүүлийн чулууг өөрөө авна."},
+   {q:"Хоёр тоглогч ээлжлэн 1-ээс 10 хүртэлх дурын тоо хэлж, нийлбэрт нэмнэ. Нийлбэрийг яг 100 болгосон нь ялна. Эхлэгч эхний нүүдэлдээ ямар тоо хэлэх вэ?",a:"1",h:"Ялах тоонууд 100, 89, 78, … (11-ээр бууна).",s:"100-ийг 11-д хуваахад үлдэгдэл 1. Эхлэгч 1 гэж хэлээд дараа нь өрсөлдөгчийн k-д 11 − k нэмнэ: 1, 12, 23, …, 100."},
+   {q:"Хоёр овоолгод тус бүр 7 чулуу бий. Ээлжлэн аль нэг овоолгоос дурын тооны чулуу авна. Сүүлийн чулууг авсан нь ялна. Хэн ялах вэ?",h:"Тэгш хэмийн стратеги.",s:"Хоёр дахь тоглогч ялна: эхлэгч аль нэг овоолгоос хэдийг авна, тэр нөгөө овоолгоос яг тэдийг авч, овоолгуудыг үргэлж тэнцүү үлдээнэ."},
+   {q:"21 чулуунаас ээлжлэн 1 эсвэл 2 чулуу авна. Сүүлийн чулууг авсан нь хожигдоно. Эхлэгч эхний нүүдэлдээ хэдэн чулуу авах вэ?",a:"2",h:"Өрсөлдөгчдөө 1 чулуу үлдээх нь ялалт. Үүнээс ухар.",s:"Өрсөлдөгчдөө 1, 4, 7, …, 19 (3-т хуваахад үлдэгдэл 1) үлдээх ёстой. 21 − 19 = 2."},
+   {q:"8×8 шатрын самбарт хоёр тоглогч ээлжлэн 1×2 домино тавина (давхцуулахгүй). Тавих газаргүй болсон нь хожигдоно. Хэн ялах вэ?",h:"Самбарын төвийн тэгш хэм.",s:"Хоёр дахь тоглогч ялна: эхлэгчийн домино-гийн самбарын төвийн хувьд тэгш хэмтэй байрлалд тавина. Тэр байрлал үргэлж чөлөөтэй байдаг."}]}
+]},
+{id:"D",name:"D ангилал",grades:"7–8-р анги",desc:"Үлдэгдлийн арифметик, алгебрын адилтгал, инвариант, граф, гурвалжин ба өнцөг, диофант тэгшитгэл.",topics:[
+ {id:"D1",t:"Үлдэгдлийн арифметик",area:"Тооны онол",idea:`<p>a ≡ b (mod m) гэдэг нь a, b-г m-д хуваахад ижил үлдэгдэл өгнө. Нэмэх, хасах, үржүүлэх, зэрэгт дэвшүүлэхэд үлдэгдлүүдээр нь бодож болно.</p><p>Том зэргийн үлдэгдлийг олохдоо 1-тэй ижил үлдэгдэл өгөх зэргийг хай.</p>`,
+  ex:{q:"2²⁰²⁶-г 7-д хуваахад үлдэгдэл хэд вэ?",s:"2³ = 8 ≡ 1 (mod 7). 2026 = 3·675 + 1 тул 2²⁰²⁶ ≡ 2¹ = 2."},
+  ps:[
+   {q:"7¹⁰⁰-ийн сүүлийн цифр хэд вэ?",a:"1",h:"7, 9, 3, 1 …",s:"Сүүлийн цифр 4-өөр үелнэ. 100 нь 4-т хуваагдах тул 1."},
+   {q:"1! + 2! + … + 100! нийлбэрийг 12-т хуваахад үлдэгдэл хэд вэ?",a:"9",h:"4!-ээс эхлэн бүгд 12-т хуваагдана.",s:"4! = 24 тул 4!-ээс хойшхи бүгд 12-т хуваагдана. 1 + 2 + 6 = 9."},
+   {q:"2¹⁰ + 3¹⁰-г 5-д хуваахад үлдэгдэл хэд вэ?",a:"3",h:"2² ≡ 4 ≡ −1, 3² ≡ 4 ≡ −1 (mod 5).",s:"2¹⁰ = (2²)⁵ ≡ (−1)⁵ = −1 ≡ 4, мөн 3¹⁰ ≡ 4. 4 + 4 = 8 ≡ 3."},
+   {q:"3-т хуваахад 2, 4-т хуваахад 3, 5-д хуваахад 4 үлдэгдэл өгөх хамгийн бага натурал тоо хэд вэ?",a:"59",h:"n + 1 ямар тоонуудад хуваагдах вэ?",s:"n + 1 нь 3, 4, 5-д хуваагдана, тиймээс 60-д. n = 59."},
+   {q:"n² + 1 нь 3-т хуваагдах натурал n байдаг уу?",h:"Квадрат тоог 3-т хуваахад ямар үлдэгдэл гардаг вэ?",s:"Байхгүй. n ≡ 0, 1, 2 үед n² ≡ 0, 1, 1 (mod 3). Тиймээс n² + 1 ≡ 1 эсвэл 2, хэзээ ч 0 биш."}]},
+ {id:"D2",t:"Алгебрын адилтгал",area:"Алгебр",idea:`<p>(a ± b)² = a² ± 2ab + b², a² − b² = (a − b)(a + b), a³ ± b³ = (a ± b)(a² ∓ ab + b²). «Хэсэглэн хураах»: 1/(k(k + 1)) = 1/k − 1/(k + 1).</p>`,
+  ex:{q:"a + b = 5, ab = 3 бол a² + b² хэд вэ?",s:"a² + b² = (a + b)² − 2ab = 25 − 6 = 19."},
+  ps:[
+   {q:"x + 1/x = 3 бол x² + 1/x² хэд вэ?",a:"7",h:"Хоёр талыг квадрат зэрэгт дэвшүүл.",s:"(x + 1/x)² = x² + 2 + 1/x² = 9 → 7."},
+   {q:"99² − 1-ийг толгойгоор бод.",a:"9800",h:"Квадратуудын ялгавар.",s:"(99 − 1)(99 + 1) = 98·100 = 9800."},
+   {q:"a − b = 3, ab = 10 бол a³ − b³ хэд вэ?",a:"117",h:"a³ − b³ = (a − b)³ + 3ab(a − b).",s:"27 + 3·10·3 = 117."},
+   {q:"2025² − 2024·2026 хэд вэ?",a:"1",h:"2024·2026 = (2025 − 1)(2025 + 1).",s:"2025² − (2025² − 1) = 1."},
+   {q:"1/(1·2) + 1/(2·3) + … + 1/(99·100) нийлбэрийг ол.",a:"99/100",h:"1/(k(k + 1)) = 1/k − 1/(k + 1).",s:"Хураагдаад 1 − 1/100 = 99/100 үлдэнэ."}]},
+ {id:"D3",t:"Инвариант",area:"Комбинаторик",idea:`<p>Үйлдэл хийхэд <b>өөрчлөгддөггүй</b> хэмжигдэхүүн (нийлбэр, тэгш, сондгой байдал, үлдэгдэл, үржвэр) олж, эхний ба эцсийн байдлыг харьцуул. Утга нь ялгаатай бол эцсийн байдалд хүрэх боломжгүй.</p>`,
+  ex:{q:"Самбарт 1-ээс 20 хүртэлх тоо бичжээ. Дурын хоёр a, b-г арилгаж a + b − 1-ийг бичнэ. Эцэст ямар тоо үлдэх вэ?",s:"Алхам бүрт нийлбэр 1-ээр буурна. 19 алхам хийнэ. 210 − 19 = 191."},
+  ps:[
+   {q:"Самбарт 10 ширхэг 1, 10 ширхэг 0 бичжээ. Хоёр тоог арилгаад, ижил байсан бол 0, ялгаатай байсан бол 1 бичнэ. Эцэст ямар тоо үлдэх вэ?",a:"0",h:"1-үүдийн тооны тэгш, сондгой байдлыг ажигла.",s:"Алхам бүрт 1-ийн тоо 0 эсвэл 2-оор өөрчлөгдөнө, тэгш, сондгой нь хадгалагдана. Анх 10 (тэгш) тул эцэст 1 үлдэхгүй: 0."},
+   {q:"Самбарт 1, 2, …, 10 бичжээ. Дурын хоёр a, b-г ab + a + b-ээр солино. Эцэст үлдэх тоо хэд вэ?",a:"39916799",h:"ab + a + b + 1 = (a + 1)(b + 1).",s:"Бүх (x + 1)-ийн үржвэр өөрчлөгдөхгүй: 2·3·…·11 = 11! = 39 916 800. Эцсийн тоо 11! − 1 = 39 916 799."},
+   {q:"Аралд 13 саарал, 15 бор, 17 улаан хамелеон бий. Өөр өнгийн хоёр хамелеон уулзвал хоёулаа гурав дахь өнгө болдог. Бүгд нэг өнгөтэй болж чадах уу?",h:"Тоонуудын ялгаварыг 3-т хуваасан үлдэгдлийг ажигла.",s:"Чадахгүй. Уулзалт бүрт хоёр тоо 1-ээр буурч, нэг нь 2-оор өсдөг тул аль ч хоёр тооны ялгаврын 3-т хуваасан үлдэгдэл өөрчлөгдөхгүй. Анх 13, 15, 17-ийн ялгаврууд 2, 2, 4 — аль нь ч 3-т хуваагдахгүй. Бүгд нэг өнгөтэй болоход хоёр тоо 0 болж, ялгавар 0 болох ёстой."},
+   {q:"Шатрын морь a1 нүднээс гараад 2025 нүүдлийн дараа a1 нүдэнд буцаж ирж болох уу?",h:"Морь нүүх бүрт нүдний өнгө юу болох вэ?",s:"Болохгүй. Морь нүүх бүрт өнгө солигдоно. Сондгой тооны нүүдлийн дараа эсрэг өнгөтэй нүдэнд байна."},
+   {q:"Тойрог дээр дарааллаар 1, 0, 1, 0, 0, 0 тоо бичжээ. Нэг алхамд хөрш хоёр тоонд 1 нэмнэ. Бүх тоог тэнцүү болгож болох уу?",h:"a₁ − a₂ + a₃ − a₄ + a₅ − a₆.",s:"Болохгүй. Хөрш хоёр тоонд 1 нэмэхэд ээлжлэн нийлбэр өөрчлөгдөхгүй. Анх 1 − 0 + 1 − 0 + 0 − 0 = 2, бүх тоо тэнцүү үед 0."}]},
+ {id:"D4",t:"Граф",area:"Комбинаторик",idea:`<p>Граф — оройнууд ба тэдгээрийг холбосон ирмэгүүд. Бүх оройн зэргийн нийлбэр = 2 × (ирмэгийн тоо), тиймээс сондгой зэрэгтэй оройн тоо тэгш.</p><p>Ирмэг бүрийг нэг удаа дайрч зурах (Эйлерийн зам) нь сондгой зэрэгтэй орой 0 эсвэл 2 үед л боломжтой.</p>`,
+  ex:{q:"«Захидлын дугтуй» дүрсийг (квадрат, диагоналууд, дээд гурвалжин) харандаа өргөлгүй, ирмэг бүрийг нэг удаа дайрч зурж болох уу?",s:"Оройнуудын зэргийг тоол: доод хоёр орой 3, 3, бусад нь тэгш. Сондгой зэрэгтэй яг 2 орой тул боломжтой — тэдгээрийн нэгээс эхэлж нөгөөд дуусна."},
+  ps:[
+   {q:"10 оройтой бүрэн графт (орой бүр бусадтай холбогдсон) хэдэн ирмэг бий?",a:"45",h:"10-аас 2-ыг сонгох.",s:"C(10, 2) = 45."},
+   {q:"6 оройтой графын орой бүрийн зэрэг 3. Ирмэг хэд вэ?",a:"9",h:"Зэргийн нийлбэр = 2 × ирмэг.",s:"6·3 : 2 = 9."},
+   {q:"20 оройтой модонд (цикльгүй, холбоост граф) хэдэн ирмэг бий?",a:"19",h:"Жижиг жишээн дээр шалга.",s:"n оройтой модонд n − 1 ирмэг байдаг: 19."},
+   {q:"Нэг хотод 15 утас бий. Утас бүрийг яг 5 утастай холбох боломжтой юу?",h:"Зэргийн нийлбэр.",s:"Боломжгүй. Зэргийн нийлбэр 15·5 = 75 сондгой, харин 2 × ирмэг тэгш байх ёстой."},
+   {q:"6 хүний дотор гурвуулаа хоорондоо танил, эсвэл гурвуулаа хоорондоо танихгүй гурван хүн заавал байна гэж батал.",h:"Нэг хүнийг аваад үлдсэн 5 хүнийг «танил», «танихгүй» гэж хуваа.",s:"А хүний үлдсэн 5 хүнтэй харилцааны ядаж 3 нь ижил төрөл (тагтааны үүр), жишээ нь танил: Б, В, Г. Тэдгээрийн хоёр нь танил бол А-тай хамт танил гурвал. Аль ч хоёр нь танихгүй бол Б, В, Г — танихгүй гурвал."}]},
+ {id:"D5",t:"Гурвалжин ба өнцөг",area:"Геометр",idea:`<p>Гурвалжны өнцгүүдийн нийлбэр 180°, n өнцөгтийнх (n − 2)·180°. Гадаад өнцөг нь хөршгүй хоёр дотоод өнцгийн нийлбэр. Гурвалжны тэнцэтгэл биш: аль ч тал нь бусад хоёрын нийлбэрээс бага.</p>`,
+  ex:{q:"ABC гурвалжинд ∠A = 50°, ∠B = 60°. C оройн гадаад өнцөг хэд вэ?",s:"Гадаад өнцөг = ∠A + ∠B = 110°."},
+  ps:[
+   {q:"Адил хажуут гурвалжны оройн өнцөг 40°. Суурийн өнцөг хэд вэ?",a:"70",h:"Суурийн хоёр өнцөг тэнцүү.",s:"(180 − 40) : 2 = 70°."},
+   {q:"Гүдгэр найман өнцөгтийн дотоод өнцгүүдийн нийлбэр хэд вэ?",a:"1080",h:"(n − 2)·180°",s:"6·180 = 1080°."},
+   {q:"Гурвалжны хоёр тал 3 ба 7. Гурав дахь тал нь бүхэл тоо бол хэдэн боломжит утгатай вэ?",a:"5",h:"7 − 3 < c < 7 + 3.",s:"4 < c < 10 → c = 5, 6, 7, 8, 9: 5 утга."},
+   {q:"Зөв олон өнцөгтийн дотоод өнцөг 150°. Хэдэн өнцөгт вэ?",a:"12",h:"Гадаад өнцгүүдийн нийлбэр 360°.",s:"Гадаад өнцөг 30°, 360 : 30 = 12."},
+   {q:"Тэгш өнцөгт гурвалжны гипотенузад татсан медиан 5. Гипотенуз хэд вэ?",a:"10",h:"Тэгш өнцөгт гурвалжныг багтаасан тойргийн төв хаана байх вэ?",s:"Медиан нь гипотенузын хагастай тэнцүү (багтаасан тойргийн радиус): 10."}]},
+ {id:"D6",t:"Диофант тэгшитгэл",area:"Тооны онол",idea:`<p>Бүхэл шийдийг олохдоо: (1) нэг хувьсагчаар нь илэрхийлж хуваагдах нөхцөл тавих, (2) үржвэрт задлах (x² − y² = (x − y)(x + y)), (3) хязгаарлах (хувьсагчийн их, бага утга).</p>`,
+  ex:{q:"3x + 5y = 31 тэгшитгэлийн натурал шийдүүдийг ол.",s:"y = 1: 3x = 26 ✗; y = 2: x = 7 ✓; y = 3: 3x = 16 ✗; y = 4: 3x = 11 ✗; y = 5: x = 2 ✓. Шийд: (7; 2), (2; 5)."},
+  ps:[
+   {q:"xy = 12 тэгшитгэл хэдэн натурал шийд (эрэмбэлэгдсэн хос)-тэй вэ?",a:"6",h:"12-ын хуваагчид.",s:"12-ын хуваагч 1, 2, 3, 4, 6, 12 — 6 хос."},
+   {q:"x² − y² = 15 тэгшитгэл хэдэн натурал шийдтэй вэ?",a:"2",h:"(x − y)(x + y) = 15.",s:"(1, 15) → x = 8, y = 7; (3, 5) → x = 4, y = 1. Нийт 2."},
+   {q:"2x + 3y = 20 тэгшитгэл хэдэн натурал шийдтэй вэ?",a:"3",h:"y тэгш байх ёстой.",s:"y = 2, 4, 6 → x = 7, 4, 1. Нийт 3."},
+   {q:"Үзэг 7 мянга, дэвтэр 5 мянган төгрөг. Яг 50 мянгаар (хоёуланг нь ядаж нэг) хэдэн янзаар авах вэ?",a:"1",h:"7a + 5b = 50.",s:"7a нь 5-д хуваагдах ёстой тул a = 5, b = 3. Ганц арга."},
+   {q:"1/x + 1/y = 1/2 тэгшитгэл x ≤ y байх хэдэн натурал шийдтэй вэ?",a:"2",h:"(x − 2)(y − 2) = 4.",s:"(1, 4) → (3; 6), (2, 2) → (4; 4). Нийт 2."}]}
+]},
+{id:"E",name:"E ангилал",grades:"9–10-р анги",desc:"Анхны тоо, Фермагийн теорем, Виетийн теорем, тэнцэтгэл биш, индукц, тойрог, хэсэглэл.",topics:[
+ {id:"E1",t:"Анхны тоо ба Фермагийн теорем",area:"Тооны онол",idea:`<p>p анхны, a нь p-д хуваагдахгүй бол aᵖ⁻¹ ≡ 1 (mod p). n!-ийн төгсгөлийн тэгийн тоо = [n/5] + [n/25] + [n/125] + … Эйлерийн функц φ(n) — n-тэй харилцан анхны, n-ээс хэтрэхгүй натурал тооны тоо.</p>`,
+  ex:{q:"2¹⁰⁰-г 101-д хуваахад үлдэгдэл хэд вэ?",s:"101 анхны тоо тул 2¹⁰⁰ ≡ 1 (mod 101)."},
+  ps:[
+   {q:"3²⁰²⁶-г 7-д хуваахад үлдэгдэл хэд вэ?",a:"4",h:"3⁶ ≡ 1 (mod 7).",s:"2026 = 6·337 + 4 тул 3²⁰²⁶ ≡ 3⁴ = 81 ≡ 4."},
+   {q:"p, p + 2, p + 4 гурвуулаа анхны тоо байх p-г ол.",a:"3",h:"Эдгээрийн нэг нь заавал 3-т хуваагдана.",s:"p, p + 2, p + 4 нь 3-т хуваахад өөр өөр үлдэгдэлтэй тул нэг нь 3-т хуваагдана, анхны тул 3-тай тэнцүү. p = 3 (3, 5, 7)."},
+   {q:"100!-ийн төгсгөлд хэдэн тэг бий?",a:"24",h:"[100/5] + [100/25].",s:"20 + 4 = 24."},
+   {q:"1-ээс 100 хүртэлх тоонуудын хэд нь 100-тай харилцан анхны вэ?",a:"40",h:"φ(100) = 100·(1 − 1/2)(1 − 1/5).",s:"100·1/2·4/5 = 40."},
+   {q:"Дурын натурал n-д n⁵ − n нь 30-д хуваагддаг гэж батал.",h:"30 = 2·3·5. Фермагийн теоремыг 5-ын хувьд ашигла.",s:"n⁵ − n = n(n − 1)(n + 1)(n² + 1). Дараалсан гурван тооны үржвэр 2, 3-т хуваагдана. Фермагаар n⁵ ≡ n (mod 5). Тиймээс 2·3·5 = 30-д хуваагдана."}]},
+ {id:"E2",t:"Олон гишүүнт ба Виетийн теорем",area:"Алгебр",idea:`<p>x² + px + q = 0-ийн шийдүүдэд x₁ + x₂ = −p, x₁x₂ = q. Бэзугийн теорем: P(x)-г x − a-д хуваахад үлдэгдэл P(a). Тэгш хэмтэй илэрхийллийг нийлбэр, үржвэрээр илэрхийл.</p>`,
+  ex:{q:"x² − 5x + 3 = 0-ийн шийдүүдийн хувьд x₁² + x₂² хэд вэ?",s:"(x₁ + x₂)² − 2x₁x₂ = 25 − 6 = 19."},
+  ps:[
+   {q:"x² + 3x − 7 = 0-ийн шийдүүдийн урвуу тоонуудын нийлбэр хэд вэ?",a:"3/7",h:"1/x₁ + 1/x₂ = (x₁ + x₂)/(x₁x₂).",s:"(−3)/(−7) = 3/7."},
+   {q:"x³ − 6x² + 11x − 6 = 0-ийн шийдүүдийн нийлбэр хэд вэ?",a:"6",h:"Гуравдугаар зэргийн Виет.",s:"x₁ + x₂ + x₃ = 6 (шийдүүд нь 1, 2, 3)."},
+   {q:"P(x)-г x − 2-т хуваахад үлдэгдэл 5, x − 3-т хуваахад 7. P(x)-г (x − 2)(x − 3)-т хуваахад үлдэгдэл ax + b бол a + b хэд вэ?",a:"3",h:"P(2) = 2a + b, P(3) = 3a + b.",s:"2a + b = 5, 3a + b = 7 → a = 2, b = 1. a + b = 3."},
+   {q:"x² − px + 12 = 0-ийн нэг шийд нөгөөгөөсөө 1-ээр их, p > 0 бол p хэд вэ?",a:"7",h:"Үржвэр нь 12 байх дараалсан хоёр тоо.",s:"Шийдүүд 3, 4. p = 7."},
+   {q:"x₁, x₂ нь x² − 4x + 1 = 0-ийн шийд бол x₁³ + x₂³ хэд вэ?",a:"52",h:"x₁³ + x₂³ = s³ − 3ps.",s:"s = 4, p = 1: 64 − 12 = 52."}]},
+ {id:"E3",t:"Тэнцэтгэл биш",area:"Алгебр",idea:`<p>Арифметик ба геометр дунджийн тэнцэтгэл биш (AM–GM): a, b ≥ 0 үед (a + b)/2 ≥ √(ab), тэнцэл a = b үед. Коши–Буняковский: (x + y)² ≤ 2(x² + y²). Хамгийн бага, их утгыг олохдоо <b>тэнцэл хэзээ биелэхийг</b> заавал шалга.</p>`,
+  ex:{q:"a > 0 үед a + 1/a ≥ 2 гэж батал.",s:"AM–GM: a + 1/a ≥ 2√(a·1/a) = 2. Тэнцэл a = 1 үед."},
+  ps:[
+   {q:"x > 0 үед x + 9/x-ийн хамгийн бага утга хэд вэ?",a:"6",h:"AM–GM.",s:"x + 9/x ≥ 2√9 = 6, тэнцэл x = 3 үед."},
+   {q:"a + b = 10, a, b ≥ 0 бол ab-ийн хамгийн их утга хэд вэ?",a:"25",h:"ab ≤ ((a + b)/2)².",s:"ab ≤ 25, тэнцэл a = b = 5 үед."},
+   {q:"Периметр нь 40 тэгш өнцөгтүүдийн хамгийн их талбай хэд вэ?",a:"100",h:"a + b = 20.",s:"ab ≤ 10² = 100 (квадрат)."},
+   {q:"x² + y² = 8 бол x + y-ийн хамгийн их утга хэд вэ?",a:"4",h:"(x + y)² ≤ 2(x² + y²).",s:"(x + y)² ≤ 16 → x + y ≤ 4, тэнцэл x = y = 2 үед."},
+   {q:"a, b, c > 0 үед (a + b)(b + c)(c + a) ≥ 8abc гэж батал.",h:"Хаалт бүрт AM–GM.",s:"a + b ≥ 2√(ab), b + c ≥ 2√(bc), c + a ≥ 2√(ca). Үржүүлбэл ≥ 8√(a²b²c²) = 8abc."}]},
+ {id:"E4",t:"Математик индукц",area:"Алгебр",idea:`<p>P(n) бүх n-д үнэн гэж батлах: (1) <b>суурь</b> — P(1) үнэн; (2) <b>алхам</b> — P(k) үнэн гэж үзээд P(k + 1)-ийг батал. Томьёогоо эхлээд жижиг n дээр таамаглаж, дараа нь индукцээр батал.</p>`,
+  ex:{q:"1 + 3 + 5 + … + (2n − 1) = n² гэж батал.",s:"n = 1: 1 = 1² ✓. k-д үнэн гэвэл k² + (2k + 1) = (k + 1)² ✓."},
+  ps:[
+   {q:"1 + 2 + 4 + … + 2⁹ нийлбэрийг ол.",a:"1023",h:"1 + 2 + … + 2ⁿ⁻¹ = 2ⁿ − 1.",s:"2¹⁰ − 1 = 1023."},
+   {q:"1² + 2² + … + 10² нийлбэрийг ол.",a:"385",h:"n(n + 1)(2n + 1)/6.",s:"10·11·21/6 = 385."},
+   {q:"10 шулуун (аль ч хоёр нь параллель биш, аль ч гурав нь нэг цэгт огтлолцдоггүй) хавтгайг хэдэн хэсэгт хуваах вэ?",a:"56",h:"k дахь шулуун хэдэн шинэ хэсэг нэмэх вэ?",s:"k дахь шулуун k хэсэг нэмнэ. 1 + (1 + 2 + … + 10) = 1 + 55 = 56."},
+   {q:"6 дисктэй Ханойн цамхгийг хамгийн цөөндөө хэдэн нүүдлээр зөөх вэ?",a:"63",h:"Hₙ = 2Hₙ₋₁ + 1.",s:"Hₙ = 2ⁿ − 1 → 63."},
+   {q:"Бүх натурал n-д 4ⁿ − 1 нь 3-т хуваагддаг гэж индукцээр батал.",h:"4ᵏ⁺¹ − 1 = 4(4ᵏ − 1) + 3.",s:"n = 1: 3 ✓. 4ᵏ − 1 нь 3-т хуваагддаг гэвэл 4ᵏ⁺¹ − 1 = 4(4ᵏ − 1) + 3 мөн 3-т хуваагдана."}]},
+ {id:"E5",t:"Тойрог",area:"Геометр",idea:`<p>Багтсан өнцөг = тулсан нумын хагас. Диаметрт тулсан өнцөг 90°. Тойрогт багтсан дөрвөн өнцөгтийн эсрэг өнцгүүдийн нийлбэр 180°. Цэгийн чадал: огтлолцох хөвчид AE·EB = CE·ED, шүргэгчид PA² = PO² − r².</p>`,
+  ex:{q:"AB диаметртэй тойрог дээр C цэг авав. ∠ACB хэд вэ?",s:"Диаметрт тулсан багтсан өнцөг: 90°."},
+  ps:[
+   {q:"Тойрогт багтсан ABCD дөрвөн өнцөгтөд ∠A = 75°. ∠C хэд вэ?",a:"105",h:"Эсрэг өнцгүүдийн нийлбэр.",s:"180 − 75 = 105°."},
+   {q:"Тойргийн гаднах P цэгээс татсан шүргэгч PA = 12, P цэгээс төв хүртэл 13 бол радиус хэд вэ?",a:"5",h:"Шүргэгч радиуст перпендикуляр.",s:"r = √(13² − 12²) = 5."},
+   {q:"AB, CD хөвчүүд E цэгт огтлолцоно. AE = 4, EB = 6, CE = 3 бол ED хэд вэ?",a:"8",h:"AE·EB = CE·ED.",s:"24 = 3·ED → ED = 8."},
+   {q:"Талууд нь 5, 12, 13 гурвалжныг багтаасан тойргийн радиус хэд вэ?",a:"13/2",h:"Тэгш өнцөгт гурвалжин уу?",s:"5² + 12² = 13² тул тэгш өнцөгт. R = гипотенуз/2 = 13/2."},
+   {q:"Талууд нь 6, 8, 10 гурвалжинд багтсан тойргийн радиус хэд вэ?",a:"2",h:"Тэгш өнцөгт гурвалжинд r = (a + b − c)/2.",s:"(6 + 8 − 10)/2 = 2."}]},
+ {id:"E6",t:"Хэсэглэл ба тоолох",area:"Комбинаторик",idea:`<p>C(n, k) = C(n, n − k), C(n, 0) + … + C(n, n) = 2ⁿ. «Од ба саваа»: x₁ + … + xₖ = n тэгшитгэлийн сөрөг биш бүхэл шийдийн тоо C(n + k − 1, k − 1). <b>Хоёр талаас тоолох</b>: нэг зүйлийг хоёр аргаар тоолж тэнцүүл.</p>`,
+  ex:{q:"n элементтэй олонлогт хэдэн дэд олонлог бий вэ?",s:"Элемент бүрийг «авах», «авахгүй» — 2 сонголт. 2ⁿ. Мөн C(n, 0) + C(n, 1) + … + C(n, n) гэж тоолж болно."},
+  ps:[
+   {q:"C(10, 3) хэд вэ?",a:"120",h:"10·9·8 / 3!",s:"720 : 6 = 120."},
+   {q:"5 элементтэй олонлогийн бүх дэд олонлогийн тоо хэд вэ?",a:"32",h:"2ⁿ",s:"2⁵ = 32."},
+   {q:"Гүдгэр найман өнцөгт хэдэн диагональтай вэ?",a:"20",h:"n(n − 3)/2.",s:"8·5 : 2 = 20."},
+   {q:"x + y + z = 10 тэгшитгэл хэдэн сөрөг биш бүхэл шийдтэй вэ?",a:"66",h:"Од ба саваа: C(12, 2).",s:"C(12, 2) = 66."},
+   {q:"«МАТЕМАТИК» үгийн үсгүүдийн сэлгэмэл хэд вэ?",a:"45360",h:"М, А, Т тус бүр 2 удаа.",s:"9!/(2!·2!·2!) = 362880 : 8 = 45 360."}]}
+]},
+{id:"F",name:"F ангилал",grades:"11–12-р анги",desc:"Функционал тэгшитгэл, дараалал, ахисан тооны онол, тэнцэтгэл биш, геометр, магадлал ба экстремаль зарчим.",topics:[
+ {id:"F1",t:"Функционал тэгшитгэл",area:"Алгебр",idea:`<p>Тохиромжтой утга орлуул (x = 0, y = 0, y = x, y = −x, x ↔ 1 − x гэх мэт). Олсон функцээ анхны тэгшитгэлд заавал орлуулж шалга. Хоёр үл мэдэгдэгчтэй систем болгож бодох нь түгээмэл.</p>`,
+  ex:{q:"Бүх бүхэл тоонд f(x + y) = f(x) + f(y), f(1) = 3 бол f(n)-ийг ол.",s:"f(0) = 0, f(n + 1) = f(n) + 3 тул f(n) = 3n (сөрөгт f(−n) = −f(n)). Шалгах: 3(x + y) = 3x + 3y ✓."},
+  ps:[
+   {q:"Бүх x-д f(x) + 2f(1 − x) = x бол f(0) хэд вэ?",a:"2/3",h:"x = 0 ба x = 1-ийг орлуул.",s:"f(0) + 2f(1) = 0, f(1) + 2f(0) = 1. Эндээс f(1) = −1/3, f(0) = 2/3."},
+   {q:"Бүх x, y > 0-д f(xy) = f(x) + f(y), f(2) = 1 бол f(32) хэд вэ?",a:"5",h:"32 = 2⁵.",s:"f(32) = 5f(2) = 5."},
+   {q:"f(n + 1) = f(n) + 2n + 1, f(0) = 0 бол f(20) хэд вэ?",a:"400",h:"Хэдэн утгыг бичээд зүй тогтол хай.",s:"f(n) = n² (0, 1, 4, 9, …). f(20) = 400."},
+   {q:"Бүх x-д 2f(x) − f(−x) = 3x + 1 бол f(2) хэд вэ?",a:"3",h:"x = 2 ба x = −2.",s:"2f(2) − f(−2) = 7, 2f(−2) − f(2) = −5. Шийдвэл f(2) = 3."},
+   {q:"f: ℝ → ℝ, f(x + y) = f(x) + f(y), f(1) = 1 бол бүх рационал q-д f(q) = q гэж батал.",h:"Эхлээд натурал, дараа нь бүхэл, эцэст нь 1/n.",s:"f(n) = n (индукц), f(0) = 0, f(−n) = −n. n·f(1/n) = f(1) = 1 тул f(1/n) = 1/n. f(m/n) = m·f(1/n) = m/n."}]},
+ {id:"F2",t:"Дараалал ба рекуррент",area:"Алгебр",idea:`<p>Хэдэн гишүүнийг бичээд томьёо таамагла, индукцээр батал. aₙ₊₂ = paₙ₊₁ + qaₙ хэлбэрт t² = pt + q тэгшитгэлийн шийдүүдээр aₙ = A·t₁ⁿ + B·t₂ⁿ. Урвуу утгаар орлуулах (bₙ = 1/aₙ) аргыг санаж яв.</p>`,
+  ex:{q:"a₁ = 1, aₙ₊₁ = 2aₙ + 1 бол aₙ-ийг ол.",s:"aₙ + 1 = 2(aₙ₋₁ + 1) тул aₙ + 1 = 2ⁿ, aₙ = 2ⁿ − 1."},
+  ps:[
+   {q:"a₁ = 1, aₙ₊₁ = aₙ + 2n бол a₁₀ хэд вэ?",a:"91",h:"aₙ = 1 + 2(1 + 2 + … + (n − 1)).",s:"aₙ = 1 + n(n − 1) → a₁₀ = 91."},
+   {q:"F₁ = F₂ = 1, Fₙ₊₂ = Fₙ₊₁ + Fₙ бол F₁₂ хэд вэ?",a:"144",h:"Дараалан бич.",s:"1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144."},
+   {q:"1/2 + 1/4 + 1/8 + … (төгсгөлгүй) нийлбэр хэд вэ?",a:"1",h:"Геометр прогрессийн нийлбэр a/(1 − q).",s:"(1/2)/(1 − 1/2) = 1."},
+   {q:"aₙ₊₂ = 5aₙ₊₁ − 6aₙ, a₀ = 2, a₁ = 5 бол a₅ хэд вэ?",a:"275",h:"t² = 5t − 6 → t = 2, 3.",s:"aₙ = 2ⁿ + 3ⁿ. a₅ = 32 + 243 = 275."},
+   {q:"a₁ = 1, aₙ₊₁ = aₙ/(1 + aₙ) бол a₁₀₀ хэд вэ?",a:"1/100",h:"bₙ = 1/aₙ гэж орлуул.",s:"1/aₙ₊₁ = 1/aₙ + 1 тул 1/aₙ = n, a₁₀₀ = 1/100."}]},
+ {id:"F3",t:"Ахисан тооны онол",area:"Тооны онол",idea:`<p>Эйлерийн теорем: ХИЕХ(a, n) = 1 үед a^φ(n) ≡ 1 (mod n). ХИЕХ(2ᵃ − 1, 2ᵇ − 1) = 2^ХИЕХ(a, b) − 1. Квадратын үлдэгдлүүд (mod 3: 0, 1; mod 4: 0, 1; mod 8: 0, 1, 4) нь «боломжгүй» гэж батлахад хэрэгтэй.</p>`,
+  ex:{q:"n² + 2 нь 4-т хуваагдах бүхэл n байдаг уу?",s:"n² ≡ 0 эсвэл 1 (mod 4) тул n² + 2 ≡ 2 эсвэл 3. Байхгүй."},
+  ps:[
+   {q:"7²⁰²⁶-ийн сүүлийн хоёр цифр хэд вэ?",a:"49",h:"7⁴ = 2401.",s:"7⁴ ≡ 1 (mod 100). 2026 = 4·506 + 2 тул 7² = 49."},
+   {q:"ХИЕХ(2³⁰ − 1, 2¹² − 1) хэд вэ?",a:"63",h:"ХИЕХ(30, 12) = 6.",s:"2⁶ − 1 = 63."},
+   {q:"n² + n + 41 үргэлж анхны тоо байдаг уу? Хамгийн бага эсрэг жишээ n-ийг ол.",a:"40",h:"n = 40 үед n² + n = n(n + 1).",s:"n = 40: 1600 + 40 + 41 = 1681 = 41². (n = 0…39 үед анхны.)"},
+   {q:"2ⁿ + 1 нь 3-т хуваагдах натурал n-ийг бүгдийг ол.",h:"2 ≡ −1 (mod 3).",s:"2ⁿ + 1 ≡ (−1)ⁿ + 1 (mod 3). n сондгой үед 0. Хариу: бүх сондгой n."},
+   {q:"a, b бүхэл тоо, a² + b² нь 3-т хуваагддаг бол a, b хоёулаа 3-т хуваагдана гэж батал.",h:"Квадратын үлдэгдэл 0 эсвэл 1.",s:"a², b² ≡ 0 эсвэл 1 (mod 3). Нийлбэр 0 байх цорын ганц боломж 0 + 0, тэгэхээр a, b хоёулаа 3-т хуваагдана."}]},
+ {id:"F4",t:"Тэнцэтгэл биш (ахисан)",area:"Алгебр",idea:`<p>Коши–Буняковский: (a₁b₁ + … + aₙbₙ)² ≤ (a₁² + … + aₙ²)(b₁² + … + bₙ²). AM–GM-ийг n тоонд: (a₁ + … + aₙ)/n ≥ ⁿ√(a₁…aₙ). Нэр томьёог «хуваах» (жишээ нь 16/x = 8/x + 8/x) нь AM–GM-д тэнцэл гаргах гол арга.</p>`,
+  ex:{q:"a, b, c > 0, a + b + c = 3 бол abc ≤ 1 гэж батал.",s:"AM–GM: 1 = (a + b + c)/3 ≥ ∛(abc) → abc ≤ 1."},
+  ps:[
+   {q:"x + 2y + 2z = 9 бол x² + y² + z²-ийн хамгийн бага утга хэд вэ?",a:"9",h:"(1² + 2² + 2²)(x² + y² + z²) ≥ (x + 2y + 2z)².",s:"9(x² + y² + z²) ≥ 81 → ≥ 9."},
+   {q:"a, b, c > 0, a + b + c = 3 бол 1/a + 1/b + 1/c-ийн хамгийн бага утга хэд вэ?",a:"3",h:"(a + b + c)(1/a + 1/b + 1/c) ≥ 9.",s:"3·S ≥ 9 → S ≥ 3, тэнцэл a = b = c = 1."},
+   {q:"x > 0 үед x² + 16/x-ийн хамгийн бага утга хэд вэ?",a:"12",h:"x² + 8/x + 8/x.",s:"AM–GM: ≥ 3∛(x²·8/x·8/x) = 3∛64 = 12, тэнцэл x = 2."},
+   {q:"(sin x + cos x)²-ийн хамгийн их утга хэд вэ?",a:"2",h:"1 + 2 sin x cos x = 1 + sin 2x.",s:"1 + sin 2x ≤ 2."},
+   {q:"a, b, c > 0 үед a/b + b/c + c/a ≥ 3 гэж батал.",h:"AM–GM гурван тоонд.",s:"(a/b + b/c + c/a)/3 ≥ ∛(a/b · b/c · c/a) = 1."}]},
+ {id:"F5",t:"Геометр (ахисан)",area:"Геометр",idea:`<p>Герон: S = √(p(p − a)(p − b)(p − c)). S = pr = abc/(4R). Медианы огтлолцлын цэг медиан бүрийг оройгоос 2 : 1 харьцаагаар хуваана. Төсөөт гурвалжин, гомотет нь урт ба талбайн харьцааг олох гол хэрэгсэл.</p>`,
+  ex:{q:"Талууд нь 3, 4, 5 гурвалжны талбайг Героны томьёогоор ол.",s:"p = 6, S = √(6·3·2·1) = 6."},
+  ps:[
+   {q:"Тэгш өнцөгт гурвалжны катетууд 3 ба 4. Тэгш өнцгийн оройгоос гипотенуз руу татсан өндөр хэд вэ?",a:"12/5",h:"Талбайг хоёр аргаар бич.",s:"3·4 = 5·h → h = 12/5."},
+   {q:"Талууд нь 13, 14, 15 гурвалжны талбай хэд вэ?",a:"84",h:"p = 21.",s:"√(21·8·7·6) = √7056 = 84."},
+   {q:"Талууд нь 13, 14, 15 гурвалжинд багтсан тойргийн радиус хэд вэ?",a:"4",h:"S = pr.",s:"84 = 21·r → r = 4."},
+   {q:"Талууд нь 13, 14, 15 гурвалжныг багтаасан тойргийн радиус хэд вэ?",a:"65/8",h:"R = abc/(4S).",s:"2730/336 = 65/8."},
+   {q:"Гурвалжны медианууд нэг цэгт огтлолцож, тэр цэг медиан бүрийг оройгоос нь 2 : 1 харьцаагаар хуваана гэж батал.",h:"Хоёр медианы огтлолцол ба дундаж шугам.",s:"AA₁, BB₁ медианууд G-д огтлолцоно. A₁B₁ дундаж шугам AB-тэй параллель, хагас урттай. GA₁B₁ ба GAB гурвалжин төсөөтэй, харьцаа 1 : 2 тул AG : GA₁ = 2 : 1. Гурав дахь медиан ч мөн ийм цэгээр дайрна."}]},
+ {id:"F6",t:"Магадлал ба экстремаль зарчим",area:"Комбинаторик",idea:`<p>Магадлал = тохиромжтой үр дүн / бүх тэнцүү боломжтой үр дүн. <b>Экстремаль зарчим</b>: хамгийн их, хамгийн бага объектыг (хамгийн урт хэрчим, хамгийн их талбай) авч үзэхэд ихэвчлэн зөрчил эсвэл бүтэц гарч ирдэг.</p>`,
+  ex:{q:"Хоёр шоо хаяхад нийлбэр 7 гарах магадлал хэд вэ?",s:"36 үр дүнгээс 6 нь тохиромжтой: (1, 6), …, (6, 1). 6/36 = 1/6."},
+  ps:[
+   {q:"Зоосыг 4 удаа хаяхад яг 2 удаа сүлд буух магадлал хэд вэ?",a:"3/8",h:"C(4, 2)/2⁴.",s:"6/16 = 3/8."},
+   {q:"52 хөзрөөс 2-ыг санамсаргүй авахад хоёулаа ♠ дүрстэй байх магадлал хэд вэ?",a:"1/17",h:"(13/52)·(12/51).",s:"156/2652 = 1/17."},
+   {q:"1, 2, …, 10-аас ялгаатай 2 тоо санамсаргүй авахад нийлбэр нь тэгш байх магадлал хэд вэ?",a:"4/9",h:"Хоёулаа тэгш эсвэл хоёулаа сондгой.",s:"(C(5, 2) + C(5, 2)) / C(10, 2) = 20/45 = 4/9."},
+   {q:"Хоёр шоо хаяхад ядаж нэг нь 6 буух магадлал хэд вэ?",a:"11/36",h:"Эсрэг үзэгдэл: аль нь ч 6 биш.",s:"1 − (5/6)² = 11/36."},
+   {q:"Хавтгайд хязгаартай тооны цэг өгөгдсөн, аль ч гурваар нь үүссэн гурвалжны талбай 1-ээс хэтрэхгүй. Бүх цэгийг талбай нь 4-өөс хэтрэхгүй гурвалжинд багтааж болно гэж батал.",h:"Хамгийн их талбайтай ABC гурвалжныг ав.",s:"ABC хамгийн их талбайтай (≤ 1). Орой бүрээр эсрэг талтай параллель шулуун татахад талбай нь 4·S(ABC) ≤ 4 гурвалжин үүснэ. Цэг энэ гурвалжнаас гадна байвал түүнийг ашигласан гурвалжны талбай ABC-ээс их болж, зөрчил гарна."}]}
+]},
+{id:"S",name:"Бага ангийн багш",grades:"S ангилал",desc:"Бага ангид олимпиадын бодлого заах арга (бар загвар), бага ангийн багшийн түвшний бодлого, бодлого зохиох.",topics:[
+ {id:"S1",t:"Бар загвараар бодох",area:"Арга зүй",idea:`<p>Бага ангид текст бодлогыг <b>бар (тууз) загвар</b>-аар дүрсэлбэл үл мэдэгдэгчгүйгээр бодох боломжтой: хэмжигдэхүүн бүрийг ижил урттай «нэгж» туузаар зурна. Дараалал: <b>бодит зүйл → зураг → тоо, тэмдэг</b>.</p><p>Сурагчдаас «Зургаа тайлбарла», «Нэг нэгж хэдтэй тэнцэх вэ?» гэж асуу.</p>`,
+  ex:{q:"Бат Доржоос 3 дахин олон чихэртэй. Хоёулаа нийлээд 24 чихэртэй. Бат хэдэн чихэртэй вэ?",s:"Доржийг 1 нэгж, Батыг 3 нэгж тууз гэж зурна. 4 нэгж = 24 → 1 нэгж = 6. Бат 3·6 = 18 чихэртэй."},
+  ps:[
+   {q:"Ангийн 2/5 нь охид, хөвгүүд охидоос 6-аар олон. Ангид хэдэн сурагч бий?",a:"30",h:"Охид 2 нэгж, хөвгүүд 3 нэгж.",s:"Ялгавар 1 нэгж = 6, нийт 5 нэгж = 30."},
+   {q:"Сараа мөнгөнийхөө 1/3-аар ном, үлдсэнийхээ 1/4-ээр үзэг авахад 6000₮ үлдэв. Анх хэдэн төгрөгтэй байсан бэ?",a:"12000",h:"Сүүлээс нь эхэлж бод.",s:"Номын дараа 2/3 үлдэнэ. Үзгийн дараа түүний 3/4: 2/3·3/4 = 1/2. Хагас нь 6000₮ тул анх 12 000₮."},
+   {q:"Тэгш өнцөгтийн урт өргөнөөсөө 3 см урт, периметр 26 см. Талбайг ол.",a:"40",h:"Урт + өргөн = 13.",s:"2 өргөн + 3 = 13 → өргөн 5, урт 8. Талбай 40 см²."},
+   {q:"Нэг сагсанд алим, нөгөөд жүрж бий. Алимны сагснаас 5-ыг жүржийн сагсанд хийвэл тэнцүү болно. Харин жүржийн сагснаас 5-ыг алимных руу хийвэл алим жүржээс 3 дахин олон болно. Алим хэд вэ?",a:"25",h:"Алим жүржээс 10-аар олон.",s:"Алим = жүрж + 10. Хоёр дахь нөхцөл: жүрж + 15 = 3(жүрж − 5) → жүрж = 15, алим 25."},
+   {q:"Бар загварын аргыг бага ангид хэрэглэхийн 3 давуу талыг нэрлэ.",h:"Сурагчийн сэтгэлгээ, үл мэдэгдэгч, харилцаа.",s:"(1) Хийсвэр тэгшитгэлгүйгээр бодно; (2) хэмжигдэхүүн хоорондын харьцааг харагдуулна; (3) сурагч бодолтоо зургаар тайлбарлаж сурна, дараа нь тэгшитгэл рүү шилжихэд хялбар."}]},
+ {id:"S2",t:"Бага ангийн багшийн түвшний бодлого",area:"Логик",idea:`<p>Багш өөрөө 5–8-р ангийн түвшний олимпиадын бодлогыг чөлөөтэй бодож, хэд хэдэн аргаар тайлбарлаж чаддаг байх нь чухал. Нэг бодлогыг <b>хүснэгт</b>, <b>зураг</b>, <b>тоолох</b> гэсэн 2–3 аргаар бодож үзээрэй.</p>`,
+  ex:{q:"Цагийн хоёр зүү 12:00-оос хойш анх удаа хэдэн минутын дараа давхцах вэ?",s:"Минутын зүү минутад 6°, цагийн зүү 0,5° эргэнэ. 5,5t = 360 → t = 720/11 ≈ 65,45 минут."},
+  ps:[
+   {q:"1-ээс 999 хүртэлх тоонуудын хэд нь 7 цифр агуулдаг вэ?",a:"271",h:"7 цифргүй тоог тоолоод хас.",s:"0–999-ийг гурван оронтой гэж үзвэл 7-гүй нь 9³ = 729 (0-ийг оруулаад). 1–999-д 728. 999 − 728 = 271."},
+   {q:"Хоёр оронтой тоо цифрүүдийнхээ үржвэрээс яг 2 дахин их. Тоог ол.",a:"36",h:"10a + b = 2ab.",s:"b(2a − 1) = 10a. a = 1…9-ийг шалгахад зөвхөн a = 3, b = 6 тохирно: 36 = 2·3·6."},
+   {q:"1, 3, 6, 10, … гурвалжин тоонуудын 20 дахь нь хэд вэ?",a:"210",h:"n дэх нь 1 + 2 + … + n.",s:"20·21/2 = 210."},
+   {q:"Шатрын самбарт (8×8) бүх хэмжээний нийт хэдэн квадрат бий вэ?",a:"204",h:"k×k квадрат (9 − k)² ширхэг.",s:"1² + 2² + … + 8² = 204."},
+   {q:"2, 6, 12, 20, 30, … дарааллын 10 дахь гишүүн хэд вэ?",a:"110",h:"1·2, 2·3, 3·4 …",s:"n(n + 1) → 10·11 = 110."}]},
+ {id:"S3",t:"Бодлого зохиох (бага анги)",area:"Арга зүй",idea:`<p>Сурах бичгийн энгийн бодлогыг олимпиадын бодлого болгох арга: <b>(1)</b> урвуулах — хариуг өгөөд өгөгдлийг асуух; <b>(2)</b> нөхцөл нэмэх — «хамгийн их», «хамгийн бага», «хэдэн янзаар»; <b>(3)</b> зүй тогтол нэмэх; <b>(4)</b> тоглоом болгох.</p>`,
+  ex:{q:"«3 цамц, 2 өмд — хэдэн хослол?» бодлогыг хүндрүүл.",s:"«3 цамц, 2 өмд, 4 малгай» → 24; «улаан цамцыг ногоон өмдтэй өмсдөггүй» → 24 − 4 = 20; «хэдэн цамц нэмбэл 40 хослол болох вэ?» → 5 цамц."},
+  ps:[
+   {q:"«Хоёр тооны нийлбэр 20, ялгавар нь ?» бодлогод их тоо 12 байхаар ялгаварыг сонго.",a:"4",h:"Бага тоо 8.",s:"12 − 8 = 4."},
+   {q:"3 цамц, 2 өмд, 4 малгайгаар хэдэн янзаар хувцаслах вэ?",a:"24",h:"Үржих дүрэм.",s:"3·2·4 = 24."},
+   {q:"3 цамц, 2 өмдний хослолоос «улаан цамцыг ногоон өмдтэй өмсдөггүй» нөхцөл нэмбэл хэдэн хослол үлдэх вэ? (цамцны нэг нь улаан, өмдний нэг нь ногоон)",a:"5",h:"6 хослолоос нэгийг хас.",s:"3·2 − 1 = 5."},
+   {q:"Хоёр тоглогч 10 чулуунаас ээлжлэн 1 эсвэл 2 авна, сүүлийнхийг авсан нь ялна. Эхлэгч эхний нүүдэлдээ хэдийг авах вэ?",a:"1",h:"Өрсөлдөгчдөө 3-т хуваагдах тоо үлдээ.",s:"10 − 1 = 9 үлдээнэ. Дараа нь өрсөлдөгчийн k-д 3 − k авна."},
+   {q:"Өөрийн ангид тохирох нэг логик бодлого зохиож, хүснэгтээр бодох аргыг тайлбарла.",h:"Гурван хүн, гурван шинж (жишээ нь амьтан, өнгө).",s:"Жишээ: «Анар, Бат, Сод гурвын гэрт муур, нохой, загас бий. Бат муургүй, Сод загасгүй, Анарынх нохой.» 3×3 хүснэгтэд ✓/✗ тэмдэглээд Бат — загас, Сод — муур гэж гаргана."}]}
+]},
+{id:"T",name:"Дунд ангийн багш",grades:"T ангилал",desc:"Бодлого бодох арга зүй, бодлого зохиох, бодолт үнэлэх, дунд ангийн багшийн түвшний бодлогууд.",topics:[
+ {id:"T1",t:"Бодлого бодох арга (Пойа)",area:"Арга зүй",idea:`<p>Жорж Пойагийн 4 алхам: <b>1. Ойлгох</b> — юу өгөгдсөн, юу олох вэ, зураг зур. <b>2. Төлөвлөх</b> — ижил төстэй бодлого, жижиг тохиолдол, урвуу ажиллах. <b>3. Хэрэгжүүлэх</b> — алхам бүрийг шалга. <b>4. Эргэн харах</b> — өөр аргаар бодох, ерөнхийлөх.</p><p>Сурагчдад «хариу хэлэх»-ийн оронд «Юу мэдэгдэж байна вэ?», «Жижиг тохиолдлыг туршсан уу?» гэх мэт асуултаар чиглүүл.</p>`,
+  ex:{q:"«n × n самбарт хэдэн квадрат бий вэ?» бодлогыг Пойагийн алхмаар бод.",s:"Ойлгох: бүх хэмжээний квадрат. Төлөвлөх: n = 1, 2, 3-ыг тоолж (1, 5, 14) зүй тогтол хай. Хэрэгжүүлэх: k×k квадрат (n − k + 1)² байдаг тул 1² + 2² + … + n². Эргэн харах: n = 8 үед 204 — шатрын самбарын алдартай бодлого."},
+  ps:[
+   {q:"1-ээс 1000 хүртэлх бүх тооны цифрүүдийн нийлбэрийг ол.",a:"13501",h:"0-ээс 999 хүртэлх тоог гурван оронтой (тэгээр нөхөж) гэж үз.",s:"000–999: орон бүрт цифр бүр 100 удаа, 3 орон: 3·100·45 = 13 500. Дээр нь 1000-ийн 1: 13 501."},
+   {q:"Тойрог дээр 10 цэг авч бүх хөвчийг татав (аль ч гурав нь нэг цэгт огтлолцохгүй). Тойргийн дотор хэдэн огтлолцлын цэг үүсэх вэ?",a:"210",h:"Огтлолцлын цэг бүр 4 цэгээр тодорхойлогдоно.",s:"4 цэг бүр яг нэг огтлолцол үүсгэдэг: C(10, 4) = 210."},
+   {q:"x² + y² = 2025 тэгшитгэл x ≤ y байх хэдэн натурал шийдтэй вэ?",a:"1",h:"2025 = 45². Пифагорын гурвалууд.",s:"2025 = 3⁴·5². Натурал шийд (27; 36) ганц: 27² + 36² = 729 + 1296 = 2025."},
+   {q:"2²⁰²⁵ тоо хэдэн цифртэй вэ? (lg 2 ≈ 0,30103)",a:"610",h:"Цифрийн тоо = [lg N] + 1.",s:"2025·0,30103 ≈ 609,59 → 609 + 1 = 610."},
+   {q:"a + b + c = 0 бол a³ + b³ + c³ = 3abc гэж батал.",h:"a³ + b³ + c³ − 3abc-г задал.",s:"a³ + b³ + c³ − 3abc = (a + b + c)(a² + b² + c² − ab − bc − ca). a + b + c = 0 тул 0."}]},
+ {id:"T2",t:"Бодлого зохиох",area:"Арга зүй",idea:`<p>Шинэ бодлого зохиох 4 арга: <b>(1) Тоог өөрчлөх</b> — хариуг бүхэл байлгахаар сонго. <b>(2) Урвуулах</b> — хариуг өгөөд өгөгдлийг асуух. <b>(3) Ерөнхийлөх</b> — 10-ын оронд n. <b>(4) Нөхцөл нэмэх, хасах</b>.</p><p>Олимпиадын бодлогын шалгуур: богино нөхцөл, нэг гол санаа, хэд хэдэн бодох арга, «гоё» хариу.</p>`,
+  ex:{q:"«1 + 2 + … + 100» бодлогоос 3 шинэ бодлого зохио.",s:"(1) 1 + 2 + … + 2025-ыг 7-д хуваахад үлдэгдэл. (2) 1 + 2 + … + n = 210 бол n? (n = 20). (3) 1-ээс 100 хүртэлх 3-т хуваагдахгүй тоонуудын нийлбэр. (5050 − 3·(1 + … + 33) = 5050 − 1683 = 3367.)"},
+  ps:[
+   {q:"«1 + 2 + … + n = 210 бол n хэд вэ?» гэсэн урвуу бодлогын хариу.",a:"20",h:"n(n + 1)/2 = 210.",s:"n(n + 1) = 420 = 20·21 → n = 20."},
+   {q:"1-ээс 100 хүртэлх 3-т хуваагдахгүй тоонуудын нийлбэрийг ол.",a:"3367",h:"Бүгдийн нийлбэрээс 3-т хуваагдагчдыг хас.",s:"5050 − 3·(1 + … + 33) = 5050 − 3·561 = 3367."},
+   {q:"1·2 + 2·3 + … + 10·11 нийлбэрийг ол (томьёо n(n + 1)(n + 2)/3-ийг шалгах бодлого).",a:"440",h:"n = 10.",s:"10·11·12/3 = 440."},
+   {q:"«Тагтааны үүр»-ийн дараах бодлогын хариуг ол: 1-ээс 20 хүртэлх тооноос хэдийг сонговол нэг нь нөгөөгөө хуваах хоёр тоо заавал гарах вэ?",a:"11",h:"Тоо бүрийг 2ᵏ·(сондгой) хэлбэрээр бич. Сондгой хэсэг хэдэн янз вэ?",s:"Сондгой хэсэг 1, 3, …, 19 — 10 үүр. 11 тоо сонговол хоёр нь ижил сондгой хэсэгтэй, нэг нь нөгөөгөө хуваана. 10 тоо (11–20) хангалтгүй тул хариу 11."},
+   {q:"Өөрийн ангийн түвшинд тохирсон, хариу нь 2026 гарах нэг бодлого зохиож, бодолтыг нь бич.",h:"Урвуулах арга: хариунаас эхэл.",s:"Жишээ: «a − b = 2, a + b = 2026 бол a·b-г 2026-д хуваахад…» гэх мэт. Зохиосон бодлогоо хамт олонтойгоо солилцож, нөхцөл нь хоёрдмол утгагүй эсэхийг шалга."}]},
+ {id:"T3",t:"Бодолт бичих, үнэлэх",area:"Арга зүй",idea:`<p>Олимпиадад бодлого бүрийг ихэвчлэн <b>7 оноогоор</b> үнэлдэг. Түгээмэл шалгуур: 7 — бүрэн зөв; 5–6 — бага зэргийн дутуу; 2–3 — гол санаа зөв ч батлаагүй; 1 — ашигтай ажиглалт; 0 — зөвхөн хариу эсвэл буруу.</p><p>Сайн бодолт: тэмдэглэгээг тайлбарласан, алхам бүр үндэслэлтэй, «тодорхой» гэдгийг зөвтгөсөн, эцэст хариуг тодорхой бичсэн.</p>`,
+  ex:{q:"«n² + 1 нь 3-т хуваагдахгүй» гэж сурагч «n = 1, 2, 3, 4 үед хуваагдахгүй тул үнэн» гэж бичжээ. Хэдэн оноо өгөх вэ?",s:"1 оноо: ажиглалт зөв ч батлаагүй (зөвхөн жишээ). Бүрэн бодолт: n-ийг 3-т хуваасан үлдэгдлээр 3 тохиолдолд хувааж шалгах."},
+  ps:[
+   {q:"Сурагч «шатрын самбарын эсрэг хоёр буланг хасвал домино-гоор хучиж болохгүй, учир нь 62 нүд тэгш биш» гэж бичжээ. Алдааг тайлбарла.",h:"62 тэгш тоо.",s:"62 тэгш тул энэ үндэслэл буруу. Зөв үндэслэл нь өнгө: хассан хоёр нүд ижил өнгөтэй тул хар, цагаан нүдний тоо тэнцүү биш. Оноо: 0."},
+   {q:"«Бүх n-д 4ⁿ − 1 нь 3-т хуваагдана» гэж сурагч зөвхөн суурийг шалгаад индукцийн алхмыг «тодорхой» гэж бичжээ. 7 онооны шкалаар хэд вэ?",h:"Гол алхам юу байсан бэ?",s:"1–2 оноо. Индукцийн алхам (4ᵏ⁺¹ − 1 = 4(4ᵏ − 1) + 3) бол бодлогын гол хэсэг."},
+   {q:"Нэг бодлогод 7 онооны шалгуурын хүснэгт өөрөө боловсруул: «p, p + 2, p + 4 бүгд анхны бол p = 3».",h:"Хэсэгчилсэн оноо юунд өгөх вэ?",s:"Жишээ: p = 3 хариу — 1; 3-т хуваах үлдэгдлийг авч үзсэн — +2; гурвын нэг нь 3-т хуваагдахыг баталсан — +3; бүрэн дүгнэлт — +1."},
+   {q:"Хамгийн их талбайтай гурвалжин ашигласан экстремаль бодолтод сурагч «хамгийн их талбайтай гурвалжин байна» гэдгийг яагаад үндэслэх шаардлагатай вэ?",h:"Цэгийн тоо хязгаартай юу?",s:"Цэгийн тоо хязгаартай тул гурвалжин хязгаартай тоотой, хамгийн их нь заавал оршино. Төгсгөлгүй олонлогт энэ нь үнэн биш байж болох тул үндэслэл шаардлагатай."},
+   {q:"Бодлогын бодолтыг бичихэд байх ёстой 4 хэсгийг нэрлэ.",h:"Ойлгох → … → Дүгнэлт.",s:"(1) Тэмдэглэгээ, таамаглал; (2) гол санаа; (3) алхамчилсан үндэслэл; (4) хариу ба дүгнэлт."}]}
+]}
+];
+const STRATEGIES=[
+ ["Зураг зур","Нөхцөлийг зураг, хүснэгт, диаграмаар дүрсэл. Ихэнх санаа зурагнаас төрдөг."],
+ ["Жижиг тохиолдлыг турш","n = 1, 2, 3-т бодоод зүй тогтлыг ажигла, дараа нь ерөнхийл."],
+ ["Урвуу ажилла","Хариунаас эхлэн ухрах — тоглоом ба логик бодлогод ялангуяа тустай."],
+ ["Тэгш хэм хай","Тэгш хэмтэй байрлал, хувьсагч ашиглавал бодлого хялбарчлагдана."],
+ ["Инвариант","Үйлдэлд өөрчлөгдөхгүй хэмжигдэхүүнээр «боломжгүй»-г батал."],
+ ["Тагтааны үүр","«Заавал байна» гэсэн бодлогод үүр, тагтааг зөв сонго."],
+ ["Экстремаль зарчим","Хамгийн их, бага объектыг авч үз."],
+ ["Тэгш ба сондгой, үлдэгдэл","Тоог 2, 3, 4, 9-д хуваасан үлдэгдлээр нь ангил."],
+ ["Будах","Самбар, торыг будаж тоолох — хучилтын бодлогод."],
+ ["Хоёр талаас тоол","Нэг зүйлийг хоёр аргаар тоолж тэнцүүл."]
+];
+
+/* Анги нийтийн олимпиад «Тоо бодож оюунаа хөгжүүлье» — бодлого, хариу, бодолт */
+const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const rt=(x,n)=>`<span class="rad">${n?`<sup>${n}</sup>`:""}√<span class="rc">${x}</span></span>`;
+const mx=(a,b,c,d)=>`<span class="mx"><span>${a}</span><span>${b}</span><span>${c}</span><span>${d}</span></span>`;
+const col=(a,b)=>`<span class="mx c1"><span>${a}</span><span>${b}</span></span>`;
+const sys=(a,b)=>`<span class="sys"><span>${a}</span><span>${b}</span></span>`;
+const vc=x=>`<span class='vec'>${x}</span>`;
+const SVG6A=`<svg viewBox="0 0 300 110" class="fig" role="img" aria-label="Шулуун дээрх хөрш өнцөг"><line x1="20" y1="90" x2="280" y2="90" stroke="currentColor" stroke-width="2"/><line x1="150" y1="90" x2="205" y2="10" stroke="currentColor" stroke-width="2"/><path d="M128 90 A22 22 0 0 1 162 72" fill="none" stroke="#0a5f8a" stroke-width="2"/><path d="M172 90 A22 22 0 0 0 162 72" fill="none" stroke="#c2410c" stroke-width="2"/><text x="85" y="78" font-size="15" fill="currentColor">3x</text><text x="180" y="62" font-size="15" fill="currentColor">x + 20°</text></svg>`;
+const SVG6B=`<svg viewBox="0 0 300 150" class="fig" role="img" aria-label="Огтлолцох хоёр шулуун"><line x1="20" y1="75" x2="280" y2="75" stroke="currentColor" stroke-width="2"/><line x1="90" y1="145" x2="210" y2="5" stroke="currentColor" stroke-width="2"/><path d="M175 75 A25 25 0 0 0 165 55" fill="none" stroke="#c2410c" stroke-width="2"/><path d="M125 75 A25 25 0 0 0 135 95" fill="none" stroke="#0a5f8a" stroke-width="2"/><text x="185" y="62" font-size="15" fill="currentColor">3x + 40°</text><text x="70" y="100" font-size="15" fill="currentColor">70°</text></svg>`;
+const CONTESTS=[
+{id:"g6",grade:"6",cat:"",time:40,pts:false,
+ A:[
+  {q:`Ангийн бүх сурагчдын ${fr(1,11)} нь шатрын, ${fr(5,11)} нь дууны, ${fr(3,11)} нь хөгжмийн дугуйланд суралцдаг ба үлдсэн хэсэг нь дугуйланд суралцдаггүй бол хэдэн хэсэг нь дугуйланд суралцдаггүй вэ?`,ans:"2/11",sol:`1 − (1 + 5 + 3)/11 = 1 − 9/11 = 2/11.`},
+  {q:`4(2a − b) − 2(a − 3b) илэрхийллийг хялбарчил.`,ans:"6a + 2b",sol:`8a − 4b − 2a + 6b = 6a + 2b.`},
+  {q:`Зурагт 3x ба x + 20° өнцгүүд хөрш (шулуун дээр) байна. x-ийг ол.${SVG6A}`,ans:"x = 40°",sol:`Хөрш өнцгүүдийн нийлбэр 180°: 3x + x + 20° = 180° → 4x = 160° → x = 40°.`},
+  {q:`ХИЕХ(32; 96) = ?`,ans:"32",sol:`96 = 3·32 тул ХИЕХ = 32.`},
+  {q:`(2${rt(4)} + 3${rt(25)} − ${rt(16)}) × 3² утгыг олоорой.`,ans:"135",sol:`(2·2 + 3·5 − 4)·9 = 15·9 = 135.`}],
+ B:[
+  {q:`Бүх малын ${fr(3,13)} нь хонь, ${fr(4,13)} нь ямаа, ${fr(2,13)} нь үхэр байдаг ба үлдсэн хэсэг нь адуу бол хэдэн хэсэг нь адуу вэ?`,ans:"4/13",sol:`1 − (3 + 4 + 2)/13 = 4/13.`},
+  {q:`5(2x − y) − 3(x + 2y) илэрхийллийг хялбарчил.`,ans:"7x − 11y",sol:`10x − 5y − 3x − 6y = 7x − 11y.`},
+  {q:`Хоёр шулуун огтлолцоно. Зурагт өгсөн өнцгүүдээр x-ийг ол.${SVG6B}`,ans:"x = 10°",sol:`70° ба 3x + 40° нь босоо өнцгүүд тул тэнцүү: 3x + 40° = 70° → x = 10°.`},
+  {q:`ХБЕХ(24; 18) = ?`,ans:"72",sol:`24 = 2³·3, 18 = 2·3² → ХБЕХ = 2³·3² = 72.`},
+  {q:`4² × (2${rt(9)} + ${rt(64)} − 2${rt(49)}) утгыг олоорой.`,ans:"0",sol:`16·(6 + 8 − 14) = 16·0 = 0.`}]},
+{id:"g8",grade:"8",cat:"",time:40,pts:false,
+ A:[
+  {q:`(${fr("a + 1","2a − 2")} + ${fr(6,"2a² − 2")} − ${fr("a + 3","2a + 2")}) · ${fr("4a² − 4","5a")} илэрхийллийг гүйцэтгэ.`,ans:"4/a",sol:`Ерөнхий хуваарь 2(a − 1)(a + 1): [(a + 1)² + 6 − (a + 3)(a − 1)] / (2(a² − 1)) = (a² + 2a + 7 − a² − 2a + 3)/(2(a² − 1)) = 10/(2(a² − 1)) = 5/(a² − 1). Үржүүлбэл 5/(a² − 1) · 4(a² − 1)/(5a) = 4/a.`},
+  {q:`${fr(2,"x")} + ${fr(5,"x(x + 1)")} = ${fr(6,"x")} тэгшитгэлийг бод.`,ans:"x = 1/4",sol:`x(x + 1)-ээр үржүүлбэл 2(x + 1) + 5 = 6(x + 1) → 2x + 7 = 6x + 6 → x = 1/4 (x ≠ 0, −1 нөхцөл хангагдана).`},
+  {q:`Арифметик прогрессын 8-р гишүүн 12, 16-р гишүүн 22 бол 1-р гишүүн болон ялгаварыг ол.`,ans:"a₁ = 13/4, d = 5/4",sol:`a₁₆ − a₈ = 8d = 10 → d = 5/4. a₁ = a₈ − 7d = 12 − 35/4 = 13/4.`},
+  {q:`ABC гурвалжны AC = 10 суурьтай параллель MN = 4 хэрчим татав (M ∈ AB, N ∈ BC). AB = 15 бол BM ба AM-ийн уртыг ол.`,ans:"BM = 6, AM = 9",sol:`MBN ∼ ABC: BM/BA = MN/AC = 4/10 → BM = 15·0,4 = 6, AM = 15 − 6 = 9.`,note:"Эх бичвэрт «МИ» гэж бичигдсэн нь MN байх."}],
+ B:[
+  {q:`(${fr(4,"a² + a")} − ${fr(2,"1 − a²")} − ${fr(1,"a² − a")}) : ${fr("2a − 1","a² + a")} илэрхийллийг гүйцэтгэ.`,ans:"5/(2a − 1)",sol:`Ерөнхий хуваарь a(a − 1)(a + 1): [4(a − 1) + 2a − (a + 1)]/(a(a² − 1)) = (5a − 5)/(a(a − 1)(a + 1)) = 5/(a(a + 1)). Хуваавал 5/(a(a + 1)) · a(a + 1)/(2a − 1) = 5/(2a − 1).`,note:"«1 − a²» хуваарийг зурагт «(1 − a)²» мэт харагдахаар бичсэн байж магадгүй — хэвлэхдээ шалгаарай."},
+  {q:`${fr(10,"x(x − 2)")} + ${fr(4,"x")} = ${fr(5,"x − 2")} тэгшитгэлийг бод.`,ans:"Шийдгүй",sol:`x(x − 2)-оор үржүүлбэл 10 + 4(x − 2) = 5x → x = 2. Гэтэл x ≠ 2 (хуваарь 0) тул тэгшитгэл шийдгүй. Гаднын шийдийг шалгах сайн жишээ.`},
+  {q:`Арифметик прогрессын 12-р гишүүн 9, 27-р гишүүн 15 бол 1-р гишүүн болон ялгаварыг ол.`,ans:"a₁ = 23/5, d = 2/5",sol:`15d = 6 → d = 2/5. a₁ = 9 − 11·2/5 = 23/5.`},
+  {q:`ABC гурвалжны AC = 8 суурьтай параллель MN = 6 хэрчим татав (M ∈ AB, N ∈ BC). AB = 12 бол AM ба BM-ийн уртыг ол.`,ans:"BM = 9, AM = 3",sol:`BM/BA = MN/AC = 6/8 → BM = 9, AM = 3.`}]},
+{id:"g8g",grade:"8",cat:"Гүнзгий",time:40,pts:true,
+ A:[
+  {p:4,q:`${rt(`(${fr(`(1${fr(1,2)} − 1${fr(1,4)}) · 2`,`1${fr(1,4)}`)})<sup>4</sup> ÷ (${fr(2,5)})<sup>2</sup>`)} = үйлдлийг гүйцэтгэ.`,ans:"2/5",sol:`(1/4·2)/(5/4) = (1/2)·(4/5) = 2/5. (2/5)⁴ ÷ (2/5)² = (2/5)², язгуур 2/5.`},
+  {p:3,q:`21a²b − 4b − 12a + 7ab² үржигдэхүүн болгон задал.`,ans:"(3a + b)(7ab − 4)",sol:`Бүлэглэвэл: (21a²b + 7ab²) − (12a + 4b) = 7ab(3a + b) − 4(3a + b) = (3a + b)(7ab − 4).`},
+  {p:3,q:`Гурвалжны өнцгүүд 1 : 3 : 5 харьцаатай, периметр 30 см ба талууд 2 : 3 : 5 харьцаатай бол өнцгүүд, талуудыг ол.`,ans:"20°, 60°, 100°; 6, 9, 15 см",sol:`Өнцөг: 180/9 = 20 → 20°, 60°, 100°. Тал: 30/10 = 3 → 6, 9, 15 см.`,note:"6 + 9 = 15 тул ийм гурвалжин оршихгүй (гурвалжны тэнцэтгэл биш). Мөн 1 : 3 : 5 өнцөгтэй гурвалжны талууд 2 : 3 : 5 харьцаатай байж чадахгүй. Дараагийн удаа тоог өөрчлөх эсвэл өнцөг, талыг тусад нь асуухыг зөвлөе."},
+  {p:3,q:`${fr("1 − x",2)} + 3 < 3x − ${fr("2x + 1",4)} тэнцэтгэл бишийг бод.`,ans:"x > 5/4",sol:`4-өөр үржүүлбэл 2 − 2x + 12 < 12x − 2x − 1 → 15 < 12x → x > 5/4.`}],
+ B:[
+  {p:4,q:`${rt(`(${fr(8,5)})<sup>5</sup> ÷ (${fr(`(1${fr(2,3)} − 1${fr(2,6)}) · 6`,`1${fr(1,4)}`)})<sup>3</sup>`)} = үйлдлийг гүйцэтгэ.`,ans:"8/5",sol:`1⅔ − 1⅓ = 1/3, ·6 = 2, ÷ 5/4 = 8/5. (8/5)⁵ ÷ (8/5)³ = (8/5)², язгуур 8/5.`},
+  {p:3,q:`20a²c + 9c − 15a − 12ac² үржигдэхүүн болгон задал.`,ans:"(4ac − 3)(5a − 3c)",sol:`(20a²c − 15a) − (12ac² − 9c) = 5a(4ac − 3) − 3c(4ac − 3) = (4ac − 3)(5a − 3c).`},
+  {p:3,q:`Гурвалжны өнцгүүд 2 : 3 : 4 харьцаатай, периметр 40 см ба талууд 1 : 2 : 5 харьцаатай бол өнцгүүд, талуудыг ол.`,ans:"40°, 60°, 80°; 5, 10, 25 см",sol:`Өнцөг: 180/9 = 20 → 40°, 60°, 80°. Тал: 40/8 = 5 → 5, 10, 25 см.`,note:"5 + 10 < 25 тул ийм гурвалжин оршихгүй. Талуудын харьцааг жишээ нь 3 : 4 : 5 болгохыг зөвлөе."},
+  {p:3,q:`${fr("3 − 2x",3)} − 1 > ${fr("3 − 2x",6)} − x тэнцэтгэл бишийг бод.`,ans:"x > 3/4",sol:`6-аар үржүүлбэл 6 − 4x − 6 > 3 − 2x − 6x → −4x > 3 − 8x → 4x > 3 → x > 3/4.`}]},
+{id:"g9",grade:"9",cat:"",time:40,pts:false,
+ A:[
+  {q:`(2${rt(20)} − ${rt(45)} + 3${rt(18)} − ${rt(72)} − ${rt(80)}) · (${rt(2)} + ${rt(5)}) утгыг ол.`,ans:"−9",sol:`4√5 − 3√5 + 9√2 − 6√2 − 4√5 = 3√2 − 3√5 = 3(√2 − √5). 3(√2 − √5)(√2 + √5) = 3(2 − 5) = −9.`},
+  {q:`y = x² + 4x + 1 квадрат функцийн графикийг байгуул.`,ans:"Орой (−2; −3)",sol:`y = (x + 2)² − 3: орой (−2; −3), тэгш хэмийн тэнхлэг x = −2, салаа дээш, OY-ийг (0; 1)-д, OX-ийг x = −2 ± √3-д огтолно. Утгын хүснэгт: x = −4, −3, −2, −1, 0 → y = 1, −2, −3, −2, 1.`},
+  {q:`${sys("15x + 2y = 2","13x − 3y = −3")} системийг бод.`,ans:"x = 0, y = 1",sol:`Эхнийхийг 3-аар, хоёр дахийг 2-оор үржүүлж нэмбэл 71x = 0 → x = 0, y = 1.`},
+  {q:`ABC тэгш өнцөгт гурвалжны катетууд AB = 5, BC = 12 бол гурвалжинд багтсан тойргийн радиусыг ол.`,ans:"r = 2",sol:`Гипотенуз 13. r = (5 + 12 − 13)/2 = 2.`}],
+ B:[
+  {q:`(2${rt(24)} − 2${rt(40)} + ${rt(150)} − ${rt(54)} + ${rt(1000)}) · (${rt(6)} − ${rt(10)}) утгыг ол.`,ans:"−24",sol:`4√6 − 4√10 + 5√6 − 3√6 + 10√10 = 6√6 + 6√10. 6(√6 + √10)(√6 − √10) = 6(6 − 10) = −24.`},
+  {q:`y = x² − 6x + 11 квадрат функцийн графикийг байгуул.`,ans:"Орой (3; 2)",sol:`y = (x − 3)² + 2: орой (3; 2), тэнхлэг x = 3, салаа дээш, OX-ийг огтлохгүй, OY-ийг (0; 11)-д огтолно.`},
+  {q:`${sys("26x − 15y = −45","21x + 2y = 6")} системийг бод.`,ans:"x = 0, y = 3",sol:`Эхнийхийг 2-оор, хоёр дахийг 15-аар үржүүлж нэмбэл 52x + 315x = −90 + 90 → 367x = 0 → x = 0, y = 3.`},
+  {q:`ABC тэгш өнцөгт гурвалжны катетууд AB = 3, BC = 4 бол багтсан тойргийн радиусыг ол.`,ans:"r = 1",sol:`Гипотенуз 5. r = (3 + 4 − 5)/2 = 1.`}]},
+{id:"g9e",grade:"9",cat:"Ердийн",time:40,pts:true,
+ A:[
+  {p:4,q:`${rt(`(${fr(`(1${fr(1,2)} − 1${fr(1,4)}) · 2`,`1${fr(1,4)}`)})<sup>4</sup> ÷ (${fr(2,5)})<sup>2</sup>`)} = үйлдлийг гүйцэтгэ.`,ans:"2/5",sol:`(1/4·2)/(5/4) = 2/5. (2/5)⁴ ÷ (2/5)² = (2/5)², язгуур 2/5.`},
+  {p:3,q:`${sys(`${fr(1,5)}x − ${fr(1,2)}y = 1`,"−2(2x + 5y) = −20")} системийг бод.`,ans:"x = 5, y = 0",sol:`Эхнийхийг 10-аар: 2x − 5y = 10. Хоёр дахь: 2x + 5y = 10. Нэмбэл 4x = 20 → x = 5, y = 0.`},
+  {p:3,q:`Гүдгэр таван өнцөгтийн гурван өнцөг нь 60°, 60°, 120° ба үлдсэн 2 өнцөг хоорондоо 2 : 3 харьцаатай бол тус 2 өнцгийг ол.`,ans:"120°, 180°",sol:`Нийлбэр 540°. Үлдсэн хоёр: 540 − 240 = 300 → 2 : 3 → 120°, 180°.`,note:"180° өнцөг гүдгэр олон өнцөгтөд байж болохгүй. Жишээ нь гурван өнцгийг 100°, 100°, 140° болговол 200° → 80°, 120° гэх мэт зөв хариу гарна."},
+  {p:3,q:`5(0,6 − ${fr(1,5)}x) ≥ 11 − 3x тэнцэтгэл бишийн шийдийг ол.`,ans:"x ≥ 4",sol:`3 − x ≥ 11 − 3x → 2x ≥ 8 → x ≥ 4.`}],
+ B:[
+  {p:4,q:`${rt(`(${fr(8,5)})<sup>5</sup> ÷ (${fr(`(1${fr(2,3)} − 1${fr(2,6)}) · 6`,`1${fr(1,4)}`)})<sup>3</sup>`)} = үйлдлийг гүйцэтгэ.`,ans:"8/5",sol:`(1/3·6)/(5/4) = 8/5. (8/5)⁵ ÷ (8/5)³ = (8/5)², язгуур 8/5.`},
+  {p:3,q:`${sys(`${fr(1,10)}y − ${fr(1,5)}x = −${fr(1,10)}`,"5(2x − 3y) = 5")} системийг бод.`,ans:"x = 1/2, y = 0",sol:`Эхнийхийг 10-аар: y − 2x = −1. Хоёр дахь: 2x − 3y = 1. Нэмбэл −2y = 0 → y = 0, x = 1/2.`},
+  {p:3,q:`Гүдгэр таван өнцөгтийн гурван өнцөг нь 30°, 150°, 120° ба үлдсэн 2 өнцөг хоорондоо 1 : 3 харьцаатай бол тус 2 өнцгийг ол.`,ans:"60°, 180°",sol:`540 − 300 = 240 → 1 : 3 → 60°, 180°.`,note:"180° өнцөг гүдгэр таван өнцөгтөд байж болохгүй. Өнцгүүдийн утгыг өөрчлөхийг зөвлөе."},
+  {p:3,q:`6(0,5 − ${fr(1,3)}x) < 12 − 4x тэнцэтгэл бишийн шийдийг ол.`,ans:"x < 9/2",sol:`3 − 2x < 12 − 4x → 2x < 9 → x < 9/2.`}]},
+{id:"g10",grade:"10",cat:"",time:40,pts:false,
+ A:[
+  {q:`A(1; −3), B(4; −1) цэгүүд өгөгдөв.<br>а) Хоёр цэгийг дайрсан шулууны тэгшитгэлийг бич.<br>б) Шулууны налалтыг ол.<br>в) Шулуун OX тэнхлэгийг огтлох цэгийг ол.`,ans:"y = (2/3)x − 11/3; k = 2/3; (11/2; 0)",sol:`k = (−1 + 3)/(4 − 1) = 2/3. y + 3 = (2/3)(x − 1) → y = (2/3)x − 11/3. y = 0 үед x = 11/2.`},
+  {q:`(1${fr(1,4)})<sup>2x + 3</sup> · (${fr(4,5)})<sup>x</sup> = ${fr(16,25)} тэгшитгэлийг бод.`,ans:"x = −5",sol:`(5/4)^(2x + 3) · (5/4)^(−x) = (5/4)^(−2) → x + 3 = −2 → x = −5.`},
+  {q:`ABCD дөрвөн өнцөгт тойрогт багтав. ∠ABD = 32°, ∠BDA = 54° бол ∠BCD-ийг ол.`,ans:"86°",sol:`ABD гурвалжинд ∠BAD = 180 − 32 − 54 = 94°. Тойрогт багтсан дөрвөн өнцөгтийн эсрэг өнцгүүд: ∠BCD = 180 − 94 = 86°.`},
+  {q:`(${fr(`(${fr(1,24)})<sup>3</sup> · 27<sup>−2</sup> · (${fr(1,12)})<sup>−9</sup> − 5 · 2<sup>4</sup>`,"0,75<sup>−2</sup>")})<sup>−1</sup> илэрхийллийг тооцоол.`,ans:"1/243",sol:`12⁹/(24³·27²) = 12⁶/(8·729) = 512. 512 − 80 = 432. 0,75⁻² = 16/9 → 432·9/16 = 243. Урвуу нь 1/243.`}],
+ B:[
+  {q:`A(2; −3), B(1; −2) цэгүүд өгөгдөв.<br>а) Хоёр цэгийг дайрсан шулууны тэгшитгэлийг бич.<br>б) Шулууны налалтыг ол.<br>в) Шулуун OY тэнхлэгийг огтлох цэгийг ол.`,ans:"y = −x − 1; k = −1; (0; −1)",sol:`k = (−2 + 3)/(1 − 2) = −1. y + 3 = −(x − 2) → y = −x − 1. OY: (0; −1).`},
+  {q:`(1${fr(1,3)})<sup>x</sup> · (${fr(3,4)})<sup>3x − 4</sup> = ${fr(9,16)} тэгшитгэлийг бод.`,ans:"x = 3",sol:`(4/3)^x · (4/3)^(4 − 3x) = (4/3)^(−2) → 4 − 2x = −2 → x = 3.`},
+  {q:`ABCD дөрвөн өнцөгт тойрогт багтав. ∠ABD = 32°, ∠BDA = 54° бол ∠BCD-ийг ол.`,ans:"86°",sol:`∠BAD = 94°, ∠BCD = 86°.`,note:"Энэ бодлого А хувилбартай яг ижил. Жишээ нь ∠ABD = 40°, ∠BDA = 60° болговол ∠BCD = 100° гарна."},
+  {q:`(${fr(`(${fr(1,18)})<sup>5</sup> · 2<sup>6</sup> · (${fr(1,27)})<sup>−4</sup> + (${fr(1,6)})<sup>−2</sup>`,`(${fr(2,3)})<sup>−2</sup>`)})<sup>−1</sup> илэрхийллийг тооцоол.`,ans:"1/24",sol:`2⁶·3¹²/18⁵ = 2⁶·3¹²/(2⁵·3¹⁰) = 18. 18 + 36 = 54. (2/3)⁻² = 9/4 → 54·4/9 = 24. Урвуу нь 1/24.`}]},
+{id:"g10e",grade:"10",cat:"Ердийн · 2025",time:40,pts:false,
+ A:[
+  {q:`1, 2, 3, 4, 6, 7, 8 цифрийг ашиглан цифрүүд нь өсөх эрэмбээр байрласан 5 оронтой хэдэн тоо зохиох вэ?`,ans:"21",sol:`7 цифрээс 5-ыг сонгоход өсөх эрэмбэ ганц: C(7, 5) = 21.`},
+  {q:`4<sup>x + 1</sup> − 4<sup>x² − 1</sup> ≥ 0 тэнцэтгэл бишийг хангах хамгийн их сөрөг тоог ол.`,ans:"Шийд [−1; 2]",sol:`x + 1 ≥ x² − 1 → x² − x − 2 ≤ 0 → −1 ≤ x ≤ 2.`,note:"Сөрөг шийдүүд [−1; 0) завсар бөгөөд хамгийн их сөрөг тоо байхгүй. «Хамгийн бага бүхэл шийд» (−1) эсвэл «хамгийн их бүхэл шийд» (2) гэж асуухыг зөвлөе."},
+  {q:`(x  y) ${mx(3,1,5,2)} = (2  −1) тэгшитгэлийг бодож xy-ийн утгыг ол.`,ans:"xy = −45",sol:`3x + 5y = 2, x + 2y = −1 → y = −5, x = 9 → xy = −45.`},
+  {q:`(2; −3) цэгт оройтой, (1; −2) цэгийг дайрсан парабол.<br>а) Тэгшитгэлийг бич.<br>б) OX тэнхлэгтэй огтлолцох цэгүүдийг ол.`,ans:"y = x² − 4x + 1; x = 2 ± √3",sol:`y = a(x − 2)² − 3, −2 = a − 3 → a = 1: y = (x − 2)² − 3 = x² − 4x + 1. (x − 2)² = 3 → x = 2 ± √3.`},
+  {q:`N(1; 4), M(−3; 2) цэгүүд өгөгдөв.<br>а) ${vc("MN")} векторыг байгуулж, ${vc("a")} = (4; −5) вектороор параллель зөө.<br>б) ${vc("MN")} векторын уртыг ол.`,ans:"M′(1; −3), N′(5; −1); |MN| = 2√5",sol:`${vc("MN")} = (4; 2). Зөөлт: M′(−3 + 4; 2 − 5) = (1; −3), N′(5; −1). |${vc("MN")}| = √(16 + 4) = 2√5.`}],
+ B:[
+  {q:`1, 2, 3, 4, 5, 7, 9 цифрийг ашиглан цифрүүд нь буурах эрэмбээр байрласан 5 оронтой хэдэн тоо зохиох вэ?`,ans:"21",sol:`C(7, 5) = 21.`},
+  {q:`2<sup>x² − 7x + 6</sup> ≤ 1 тэнцэтгэл бишийг хангах хамгийн их натурал тоог ол.`,ans:"6",sol:`x² − 7x + 6 ≤ 0 → 1 ≤ x ≤ 6. Хамгийн их натурал 6.`},
+  {q:`${mx(2,3,3,4)} ${col("x","y")} = ${col(4,2)} тэгшитгэлийг бодож xy-ийн утгыг ол.`,ans:"xy = −80",sol:`2x + 3y = 4, 3x + 4y = 2. Тодорхойлогч −1: x = −10, y = 8 → xy = −80.`},
+  {q:`(3; −1) цэгт оройтой, (1; −2) цэгийг дайрсан парабол.<br>а) Тэгшитгэлийг бич.<br>б) OX тэнхлэгтэй огтлолцох цэгүүдийг ол.`,ans:"y = −¼(x − 3)² − 1; огтлолцохгүй",sol:`−2 = a·4 − 1 → a = −1/4: y = −¼(x − 3)² − 1. y ≤ −1 үргэлж тул OX тэнхлэгийг огтлохгүй.`},
+  {q:`S(−2; 3), T(1; −1) цэгүүд өгөгдөв.<br>а) ${vc("TS")} векторыг ${vc("u")} = (−6; 3) вектороор параллель зөө.<br>б) ${vc("TS")} векторын уртыг ол.`,ans:"T′(−5; 2), S′(−8; 6); |TS| = 5",sol:`${vc("TS")} = (−3; 4). T′(−5; 2), S′(−8; 6). |${vc("TS")}| = 5.`}]},
+{id:"g10g",grade:"10",cat:"Гүнзгий",time:40,pts:true,
+ A:[
+  {p:4,q:`(${fr(rt("x"),`${rt("x")} + ${rt("y")}`)} + ${fr(rt("y"),`${rt("x")} − ${rt("y")}`)} + ${fr(`2${rt("xy")}`,"x − y")}) · (${rt("x")} − ${fr(`${rt("xy")} + y`,`${rt("x")} + ${rt("y")}`)}) = үйлдлийг гүйцэтгэ.`,ans:"√x + √y",sol:`√x = u, √y = v. Эхний хаалт: [u(u − v) + v(u + v) + 2uv]/(u² − v²) = (u + v)²/((u − v)(u + v)) = (u + v)/(u − v). Хоёр дахь: u − v(u + v)/(u + v) = u − v. Үржвэр u + v = √x + √y.`},
+  {p:3,q:`Тэгш өнцөгт гурвалжны гипотенуз 4${rt(3)}, нэг хурц өнцөг 60° бол гурвалжны талбай, периметрийг ол.`,ans:"S = 6√3, P = 6 + 6√3",sol:`Катетууд 4√3·sin 60° = 6, 4√3·cos 60° = 2√3. S = 6·2√3/2 = 6√3, P = 6 + 2√3 + 4√3 = 6 + 6√3.`},
+  {p:4,q:`a + ${fr(2,"a")} = −4 бол a³ + 2a² + ${fr(8,"a²")} + ${fr(8,"a³")} илэрхийллийн утгыг ол.`,ans:"−16",sol:`t = a + 2/a = −4. a³ + 8/a³ = t³ − 6t = −64 + 24 = −40. a² + 4/a² = t² − 4 = 12 → 2a² + 8/a² = 24. Нийт −40 + 24 = −16.`},
+  {p:3,q:`Арифметик прогрессийн a<sub>15</sub> = 30, a<sub>20</sub> = 40 бол эхний гишүүн, ялгавар, эхний 30 гишүүний нийлбэрийг ол.`,ans:"a₁ = 2, d = 2, S₃₀ = 930",sol:`5d = 10 → d = 2, a₁ = 30 − 28 = 2. S₃₀ = 30·(2·2 + 29·2)/2 = 930.`}],
+ B:[
+  {p:4,q:`(${fr(`2${rt("ab")}`,"a − b")} + ${fr(`a − ${rt("ab")}`,"a − b")} + ${fr(rt("b"),`${rt("a")} − ${rt("b")}`)}) ÷ (${fr(`${rt("ab")} + b`,`${rt("a")} + ${rt("b")}`)} + ${rt("a")}) = үйлдлийг гүйцэтгэ.`,ans:"1/(√a − √b)",sol:`√a = u, √b = v. Эхний хаалт: (2uv + u² − uv + v(u + v))/(u² − v²) = (u + v)²/(u² − v²) = (u + v)/(u − v). Хоёр дахь: v + u. Ноогдвор 1/(u − v) = 1/(√a − √b).`},
+  {p:3,q:`Тэгш өнцөгт гурвалжны гипотенуз 6${rt(3)}, нэг хурц өнцөг 30° бол гурвалжны талбай, периметрийг ол.`,ans:"S = 27√3/2, P = 9 + 9√3",sol:`Катетууд 3√3 ба 9. S = 27√3/2, P = 9 + 3√3 + 6√3 = 9 + 9√3.`},
+  {p:4,q:`b − ${fr(1,"b")} = 3 бол 2b³ + 3b² + ${fr(3,"b²")} − ${fr(2,"b³")} илэрхийллийн утгыг ол.`,ans:"105",sol:`t = 3. b³ − 1/b³ = t³ + 3t = 36, b² + 1/b² = t² + 2 = 11. 2·36 + 3·11 = 105.`},
+  {p:3,q:`Геометр прогрессийн b<sub>6</sub> = 64, b<sub>9</sub> = 512 бол эхний гишүүн, хуваарь, эхний 10 гишүүний нийлбэрийг ол.`,ans:"b₁ = 2, q = 2, S₁₀ = 2046",sol:`q³ = 8 → q = 2, b₁ = 64/32 = 2. S₁₀ = 2(2¹⁰ − 1) = 2046.`}]},
+{id:"g11",grade:"11",cat:"",time:40,pts:false,
+ A:[
+  {q:`${fr("sin 40° − cos 40°",`${rt(2)} cos 85°`)} утгыг ол.`,ans:"−1",sol:`sin 40° − cos 40° = √2 sin(40° − 45°) = −√2 sin 5° = −√2 cos 85°. Харьцаа −1.`},
+  {q:`(${fr(1,3)})<sup>x² + 2x</sup> > (${fr(1,9)})<sup>16 − x</sup> тэнцэтгэл бишийг бод.`,ans:"−8 < x < 4",sol:`(1/3)^(x² + 2x) > (1/3)^(32 − 2x). Суурь < 1 тул x² + 2x < 32 − 2x → x² + 4x − 32 < 0 → (x + 8)(x − 4) < 0.`},
+  {q:`${rt(`2${rt(`2${rt("2…",3)}`,3)}`,3)} утгыг тооцоол.`,ans:"√2",sol:`t = ∛(2t) → t³ = 2t → t² = 2 → t = √2.`},
+  {q:`${vc("a")}(6; n + 2; −2), ${vc("b")}(3; 5; k) векторууд коллинеар бол 2${vc("a")} + ${vc("b")}, |${vc("a")}| / |${vc("b")}|, (${vc("a")} + ${vc("b")})·${vc("a")}-ийг тус тус ол.`,ans:"(15; 25; −5); 2; 210",sol:`a = 2b → n = 8, k = −1: a(6; 10; −2), b(3; 5; −1). 2a + b = (15; 25; −5). |a|/|b| = 2. (a + b)·a = (9; 15; −3)·(6; 10; −2) = 54 + 150 + 6 = 210.`}],
+ B:[
+  {q:`${fr("cos 70° + sin 70°",`${rt(2)} cos 25°`)} утгыг ол.`,ans:"1",sol:`cos 70° + sin 70° = √2 sin(70° + 45°) = √2 sin 115° = √2 cos 25°. Харьцаа 1.`},
+  {q:`(${fr(1,4)})<sup>x − ½</sup> < (${fr(1,2)})<sup>x² − 2x − 1</sup> тэнцэтгэл бишийг бод.`,ans:"0 < x < 4",sol:`(1/2)^(2x − 1) < (1/2)^(x² − 2x − 1) → 2x − 1 > x² − 2x − 1 → x² − 4x < 0 → 0 < x < 4.`},
+  {q:`${rt(`3${rt(`3${rt("3…")}`)}`)} утгыг тооцоол.`,ans:"3",sol:`t = √(3t) → t² = 3t → t = 3.`},
+  {q:`${vc("a")}(3; 12; 1 − m), ${vc("b")}(−5; −1; 9) векторууд перпендикуляр бол 2${vc("a")} + ${vc("b")}, |${vc("a")}| / |${vc("b")}|, (${vc("a")} + ${vc("b")})·${vc("a")}-ийг тус тус ол.`,ans:"(1; 23; 15); 9√2/√107; 162",sol:`a·b = −15 − 12 + 9(1 − m) = 0 → m = −2, a(3; 12; 3). 2a + b = (1; 23; 15). |a| = √162 = 9√2, |b| = √107. (a + b)·a = |a|² + a·b = 162.`,note:"Эх бичвэрт «векторууд … бол» гэсэн нөхцөл дутуу байна. Коллинеар байх боломжгүй (3/−5 ≠ 12/−1) тул перпендикуляр гэж үзэв."}]},
+{id:"g11e",grade:"11",cat:"Ердийн",time:40,pts:true,
+ A:[
+  {p:4,q:`(${fr(rt("x"),`${rt("x")} + ${rt("y")}`)} + ${fr(rt("y"),`${rt("x")} − ${rt("y")}`)} + ${fr(`2${rt("xy")}`,"x − y")}) · (${rt("x")} − ${fr(`${rt("xy")} + y`,`${rt("x")} + ${rt("y")}`)}) = үйлдлийг гүйцэтгэ.`,ans:"√x + √y",sol:`Эхний хаалт (√x + √y)/(√x − √y), хоёр дахь √x − √y. Үржвэр √x + √y.`},
+  {p:3,q:`y = ${rt(fr("2x² + x − 6","x² + 2x − 3"))} функцийн тодорхойлогдох мужийг ол.`,ans:"(−∞; −3) ∪ [−2; 1) ∪ [3/2; ∞)",sol:`(2x − 3)(x + 2)/((x + 3)(x − 1)) ≥ 0, x ≠ −3, 1. Интервалын аргаар: (−∞; −3) ∪ [−2; 1) ∪ [3/2; ∞).`},
+  {p:3,q:`RPQ гурвалжны ∠P = 150°, PR = 5${rt(3)}, PQ = 15 бол RQ тал болон гурвалжныг багтаасан тойргийн радиусыг ол.`,ans:"RQ = 5√21, R = 5√21",sol:`RQ² = 75 + 225 − 2·5√3·15·cos 150° = 300 + 225 = 525 → RQ = 5√21. R = RQ/(2 sin 150°) = 5√21.`},
+  {p:4,q:`A = ${mx(3,1,1,1)}, B = ${mx(3,1,"−1",2)} бол (2A + B)·(B − A), A<sup>−1</sup>-ийг тус тус ол.`,ans:"[[−6, 3], [−8, 4]]; ½[[1, −1], [−1, 3]]",sol:`2A + B = [[9, 3], [1, 4]], B − A = [[0, 0], [−2, 1]]. Үржвэр [[−6, 3], [−8, 4]]. det A = 2 → A⁻¹ = ½[[1, −1], [−1, 3]].`}],
+ B:[
+  {p:4,q:`(${fr(`2${rt("ab")}`,"a − b")} + ${fr(`a − ${rt("ab")}`,"a − b")} + ${fr(rt("b"),`${rt("a")} − ${rt("b")}`)}) ÷ (${fr(`${rt("ab")} + b`,`${rt("a")} + ${rt("b")}`)} + ${rt("a")}) = үйлдлийг гүйцэтгэ.`,ans:"1/(√a − √b)",sol:`Эхний хаалт (√a + √b)/(√a − √b), хоёр дахь √a + √b. Ноогдвор 1/(√a − √b).`},
+  {p:3,q:`y = ${rt(fr("3x² + 8x − 3","x² + 5x + 6"))} функцийн тодорхойлогдох мужийг ол.`,ans:"(−∞; −3) ∪ (−3; −2) ∪ [1/3; ∞)",sol:`(3x − 1)(x + 3)/((x + 2)(x + 3)) ≥ 0, x ≠ −2, −3 → (3x − 1)/(x + 2) ≥ 0, x ≠ −3.`},
+  {p:3,q:`ABC гурвалжны ∠B = 120°, BA = 10, BC = 5 бол AC тал болон гурвалжныг багтаасан тойргийн радиусыг ол.`,ans:"AC = 5√7, R = 5√21/3",sol:`AC² = 100 + 25 + 50 = 175 → AC = 5√7. R = 5√7/(2 sin 120°) = 5√7/√3 = 5√21/3.`},
+  {p:4,q:`C = ${mx(5,3,1,3)}, D = ${mx(3,1,"−1",2)} бол (C + 2D)·(D − C), C<sup>−1</sup>-ийг тус тус ол.`,ans:"[[−32, −27], [−12, −5]]; (1/12)[[3, −3], [−1, 5]]",sol:`C + 2D = [[11, 5], [−1, 7]], D − C = [[−2, −2], [−2, −1]]. Үржвэр [[−32, −27], [−12, −5]]. det C = 12 → C⁻¹ = (1/12)[[3, −3], [−1, 5]].`}]}
+];
+
+</script>
+<script>
+(function(){
+"use strict";
+const $=s=>document.querySelector(s),app=$("#app");
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const LBY={},TBY={},ALL=[];LEVELS.forEach(l=>{LBY[l.id]=l;l.topics.forEach(t=>{TBY[t.id]=t;t.level=l.id;t.ps.forEach((p,i)=>{p.id=t.id+"-"+(i+1);p.topic=t.id;ALL.push(p)})})});
+const AREA={"Алгебр":"a","Тооны онол":"n","Комбинаторик":"c","Геометр":"g","Логик":"l","Арга зүй":"m"};
+
+/* answer parser */
+function evalAnswer(raw){let s=String(raw).trim().toLowerCase().replace(/\s+/g,"").replace(/−|–/g,"-").replace(/[·×]/g,"*").replace(/:/g,"/").replace(/,/g,".");if(!s)return null;
+  let i=0;const num=()=>{const m=s.slice(i).match(/^\d+(?:\.\d+)?|^\.\d+/);if(!m)throw 0;i+=m[0].length;return parseFloat(m[0])};
+  const atom=()=>{if(s[i]==="-"){i++;return -atom()}if(s[i]==="+"){i++;return atom()}let v;if(s[i]==="("){i++;v=expr();if(s[i]!==")")throw 0;i++}else v=num();if(s[i]==="^"){i++;v=Math.pow(v,atom())}return v};
+  const term=()=>{let v=atom();while(s[i]==="*"||s[i]==="/"){const o=s[i++];const r=atom();v=o==="*"?v*r:v/r}return v};
+  const expr=()=>{let v=term();while(s[i]==="+"||s[i]==="-"){const o=s[i++];const r=term();v=o==="+"?v+r:v-r}return v};
+  try{const v=expr();return i===s.length&&isFinite(v)?v:null}catch(e){return null}}
+const same=(a,b)=>Math.abs(a-b)<=1e-9*Math.max(1,Math.abs(b));
+
+/* progress: solved problem ids */
+const solved=()=>store.get("olS",{});const mark=id=>{const s=solved();s[id]=Date.now();store.set("olS",s)};
+const tProg=t=>t.ps.filter(p=>solved()[p.id]).length;
+const lProg=l=>l.topics.reduce((a,t)=>a+tProg(t),0),lTot=l=>l.topics.reduce((a,t)=>a+t.ps.length,0);
+
+/* problem card */
+function probHTML(p,k){return `<div class="item" data-p="${p.id}"><div class="q">${k?`<span class="n">${k}.</span>`:""}${p.q}${solved()[p.id]?' <span class="st m">★</span>':""}</div>
+  ${p.a?`<div class="row"><label class="muted" for="in-${p.id}">Хариу:</label><input class="in" id="in-${p.id}" autocomplete="off"><button class="btn p s" type="button" data-chk>Шалгах</button></div>`:`<div class="row"><span class="pill gray">Баталгааны бодлого</span><span class="muted">Дэвтэртээ бодоод бодолттой тулга.</span></div>`}
+  <div class="fb" aria-live="polite"></div><div class="row"><button class="lnk" type="button" data-hint>Сануулга</button><button class="lnk" type="button" data-sol>Бодолт</button>${p.a?"":'<button class="lnk" type="button" data-done>Би бодсон ★</button>'}</div>
+  <div class="hint" hidden>💡 ${p.h||""}</div><div class="sol" hidden><b>Бодолт.</b> ${p.s}${p.a?` <b>Хариу: ${p.a}</b>`:""}</div></div>`}
+function wireProbs(root,onSolve){root.querySelectorAll("[data-p]").forEach(box=>{const p=ALL.find(x=>x.id===box.dataset.p);const fb=box.querySelector(".fb");
+  box.querySelector("[data-hint]").onclick=()=>{box.querySelector(".hint").hidden=false};
+  box.querySelector("[data-sol]").onclick=()=>{box.querySelector(".sol").hidden=false};
+  const d=box.querySelector("[data-done]");if(d)d.onclick=()=>{mark(p.id);box.classList.add("ok");fb.className="fb g";fb.textContent="Тэмдэглэлээ ★. Бодолттойгоо тулгахаа мартуузай.";onSolve&&onSolve()};
+  const c=box.querySelector("[data-chk]");if(c){const inp=box.querySelector("input");const go=()=>{const v=evalAnswer(inp.value);if(v===null){fb.className="fb b";fb.textContent="Хариугаа тоо, бутархай (3/7) эсвэл аравтын бутархай хэлбэрээр бич.";return}
+    const ok=same(v,evalAnswer(p.a));box.className="item "+(ok?"ok":"no");fb.className="fb "+(ok?"g":"b");fb.textContent=ok?"Зөв! ★":"Буруу байна. Сануулгыг харж дахин оролдоорой.";if(ok){mark(p.id);onSolve&&onSolve()}};
+    c.onclick=go;inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();go()}})}})}
+
+/* daily problem: deterministic by date and level */
+function dayIndex(){const d=new Date();return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()))/864e5)}
+function daily(lid){const pool=ALL.filter(p=>TBY[p.topic].level===lid&&p.a);return pool[(dayIndex()*7+lid.charCodeAt(0))%pool.length]}
+
+/* nav */
+function setNav(v){document.querySelectorAll(".nav a").forEach(a=>a.classList.toggle("on",a.dataset.v===v))}
+const lvCard=l=>{const p=lProg(l),t=lTot(l);return `<a class="lvc lv-${l.id}" href="#level-${l.id}"><span class="lvb">${l.id}</span><span><b>${esc(l.name)}</b><small>${esc(l.grades)}</small><span class="bar"><i style="width:${100*p/t}%"></i></span><small>${p}/${t} ★</small></span></a>`};
+
+function vHome(){const lid=store.get("olLv","D");const dp=daily(lid);
+  app.innerHTML=`<section class="hero"><div><h1>Олимпиадын бэлтгэл</h1><p class="lead">1–12-р анги болон багш нарт зориулсан математикийн олимпиадын бэлтгэл. Сэдэв бүрт гол санаа, бодсон жишээ, сануулга ба бодолттой бодлогууд.</p>
+   <div class="stats"><span><b>${Object.keys(solved()).length}</b>/${ALL.length} бодлого ★</span><span><b>${LEVELS.reduce((a,l)=>a+l.topics.length,0)}</b> сэдэв</span></div></div>
+   <div class="card daily"><div class="row" style="justify-content:space-between"><b>Өдрийн бодлого</b><select id="dlv" aria-label="Түвшин">${LEVELS.filter(l=>!"ST".includes(l.id)).map(l=>`<option value="${l.id}" ${l.id===lid?"selected":""}>${esc(l.name)} (${esc(l.grades)})</option>`).join("")}</select></div><div id="dbox"></div></div></section>
+  <h2 class="sec">Түвшин сонгох</h2><div class="lvgrid">${LEVELS.map(lvCard).join("")}</div>
+  <a class="card schoolbar" href="#school"><b>🏫 Анги нийтийн олимпиад</b><span>«Тоо бодож оюунаа хөгжүүлье» — 6, 8, 9, 10, 11-р анги, А ба Б хувилбар, хариу ба бодолттой.</span></a>
+  <div class="tiles"><a class="tile" href="#mock"><b>⏱ Сорил</b><span>Олимпиадын нөхцөлөөр 4 бодлого, цагтай.</span></a><a class="tile" href="#strategies"><b>🧭 Бодох арга</b><span>Пойагийн 4 алхам ба 10 стратеги.</span></a><a class="tile" href="#resources"><b>📚 Ном, эх сурвалж</b><span>Түвшин бүрийн ном, ММО-гийн бодлогын сан.</span></a><a class="tile" href="#mybank"><b>🗂 Миний бодлогын сан</b><span>ММО болон бусад бодлогоо эх сурвалжтай нь нэм.</span></a></div>`;
+  const draw=()=>{const p=daily($("#dlv").value);$("#dbox").innerHTML=`<p class="muted" style="margin:6px 0">${esc(TBY[p.topic].t)}</p>${probHTML(p,"")}`;wireProbs($("#dbox"))};
+  $("#dlv").onchange=()=>{store.set("olLv",$("#dlv").value);draw()};draw()}
+
+function vLevel(id){const l=LBY[id];if(!l)return vHome();
+  app.innerHTML=`<div class="crumb"><a href="#home">Нүүр</a></div><div class="lhead"><div><span class="pill">${esc(l.grades)}</span><h1 class="h1">${esc(l.name)}</h1><p class="lead">${esc(l.desc)}</p></div><div class="row"><a class="btn p" href="#mock-${l.id}">⏱ Сорил</a></div></div>
+  <div class="grid tgrid">${l.topics.map((t,i)=>`<a class="lc" href="#topic-${t.id}"><span class="no ar-${AREA[t.area]||"m"}">${i+1}</span><span class="t">${esc(t.t)}<span class="c">${esc(t.area)} · ${tProg(t)}/${t.ps.length} ★</span></span></a>`).join("")}</div>`}
+
+function vTopic(id){const t=TBY[id];if(!t)return vHome();const l=LBY[t.level];const i=l.topics.indexOf(t),prev=l.topics[i-1],next=l.topics[i+1];
+  app.innerHTML=`<div class="crumb"><a href="#home">Нүүр</a> › <a href="#level-${l.id}">${esc(l.name)} (${esc(l.grades)})</a></div>
+  <div class="lhead"><div><span class="pill ar-${AREA[t.area]||"m"}">${esc(t.area)}</span><h1 class="h1">${esc(t.t)}</h1></div><a class="btn" href="#board-${t.id}">Самбарт үзүүлэх</a></div>
+  <div class="note prose"><b>Гол санаа.</b> ${t.idea}</div>
+  <div class="ex"><span class="pill">Жишээ</span><div class="q">${t.ex.q}</div><button class="btn s" type="button" id="exb">Бодолтыг харах</button><div class="sol" id="exs" hidden>${t.ex.s}</div></div>
+  <h2 class="sec">Бодлогууд <small id="tp">${tProg(t)}/${t.ps.length} ★</small></h2><div class="items" id="ps">${t.ps.map((p,k)=>probHTML(p,k+1)).join("")}</div>
+  <div class="pager">${prev?`<a class="btn" href="#topic-${prev.id}">← ${esc(prev.t)}</a>`:"<span></span>"}${next?`<a class="btn" href="#topic-${next.id}">${esc(next.t)} →</a>`:`<a class="btn" href="#mock-${l.id}">Сорил →</a>`}</div>`;
+  $("#exb").onclick=()=>{$("#exs").hidden=false;$("#exb").remove()};
+  wireProbs($("#ps"),()=>{$("#tp").textContent=`${tProg(t)}/${t.ps.length} ★`})}
+
+/* mock olympiad */
+let mTimer=null;
+function vMock(lid){if(!lid){app.innerHTML=`<h1 class="h1">Сорил</h1><p class="lead">Олимпиадын нөхцөлөөр: тухайн түвшний өөр өөр сэдвээс 4 бодлого. Цаг хэмжигчтэй. Бодолтоо дэвтэртээ бичээд дуусахад өөрийгөө үнэлнэ.</p><div class="lvgrid">${LEVELS.map(l=>`<a class="lvc lv-${l.id}" href="#mock-${l.id}"><span class="lvb">${l.id}</span><span><b>${esc(l.name)}</b><small>${esc(l.grades)} · ${l.id==="A"?40:60} минут</small></span></a>`).join("")}</div>`;return}
+  const l=LBY[lid];if(!l)return vMock();const seed=Date.now();const ts=l.topics.slice().sort(()=>Math.random()-.5).slice(0,4);const ps=ts.map(t=>t.ps[Math.floor(Math.random()*t.ps.length)]);
+  let left=(lid==="A"?40:60)*60;
+  app.innerHTML=`<div class="crumb"><a href="#mock">Сорил</a></div><div class="lhead"><div><h1 class="h1">Сорил: ${esc(l.name)} (${esc(l.grades)})</h1><p class="lead">Бодлого бүр 7 оноо. Бодолтоо дэвтэртээ бүрэн бич.</p></div><div class="ttime big" id="mt"></div></div>
+   <div class="items">${ps.map((p,k)=>`<div class="item"><div class="q"><span class="n">${k+1}.</span>${p.q}</div><div class="sol" hidden data-ms>${p.s}${p.a?` <b>Хариу: ${p.a}</b>`:""}</div><div class="row" hidden data-sc><span class="muted">Өөрийн оноо:</span>${[0,1,2,3,4,5,6,7].map(v=>`<button type="button" class="btn s" data-v="${v}">${v}</button>`).join("")}</div></div>`).join("")}</div>
+   <div class="row" style="margin-top:14px"><button class="btn p" type="button" id="mfin">Дуусгах, бодолт харах</button></div><div id="mres"></div>`;
+  const fmt=s=>Math.floor(Math.max(0,s)/60)+":"+String(Math.max(0,s)%60).padStart(2,"0");
+  if(mTimer)clearInterval(mTimer);$("#mt").textContent=fmt(left);
+  mTimer=setInterval(()=>{if(!location.hash.startsWith("#mock-")){clearInterval(mTimer);return}left--;const e=$("#mt");if(e){e.textContent=fmt(left);e.classList.toggle("over",left<=300)}if(left<=0){clearInterval(mTimer);finish()}},1000);
+  const sc={};const finish=()=>{clearInterval(mTimer);document.querySelectorAll("[data-ms],[data-sc]").forEach(e=>e.hidden=false);$("#mfin").remove();
+    document.querySelectorAll("[data-sc]").forEach((r,k)=>r.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{r.querySelectorAll("[data-v]").forEach(x=>x.classList.remove("on"));b.classList.add("on");sc[k]=+b.dataset.v;
+      const tot=Object.values(sc).reduce((a,v)=>a+v,0);$("#mres").innerHTML=`<div class="card" style="margin-top:12px"><span class="big">${tot}/28</span> <span class="muted">${Object.keys(sc).length}/4 бодлого үнэлсэн</span></div>`}));
+    $("#mres").innerHTML=`<p class="muted">Бодолт бүрийг уншаад өөрийгөө 0–7 оноогоор үнэл. (7 — бүрэн зөв, 3 — гол санаа зөв ч батлаагүй, 1 — ашигтай ажиглалт.)</p>`};
+  $("#mfin").onclick=finish}
+
+/* board (projector) */
+function vBoard(id){const t=TBY[id];if(!t)return vHome();let k=0;
+  const show=()=>{const p=t.ps[k];app.innerHTML=`<div class="board"><div class="row" style="justify-content:space-between"><span class="muted">${esc(t.t)} · ${k+1}/${t.ps.length}</span><a class="btn s" href="#topic-${t.id}">Гарах</a></div>
+   <div class="bq"><span class="bn">${k+1}</span>${p.q}</div><div class="bans" id="ba" hidden></div>
+   <div class="row bctl"><button class="btn" type="button" id="bh">Сануулга</button><button class="btn" type="button" id="bs">Бодолт</button><button class="btn" type="button" id="bp" ${k?"":"disabled"}>← Өмнөх</button><button class="btn p" type="button" id="bn" ${k<t.ps.length-1?"":"disabled"}>Дараах →</button></div></div>`;
+    $("#bh").onclick=()=>{$("#ba").hidden=false;$("#ba").innerHTML="💡 "+(p.h||"")};$("#bs").onclick=()=>{$("#ba").hidden=false;$("#ba").innerHTML=`<span class="bsol">${p.s}</span>${p.a?`<br>Хариу: <b>${p.a}</b>`:""}`};
+    $("#bp").onclick=()=>{k--;show()};$("#bn").onclick=()=>{k++;show()}};show()}
+
+function vStrategies(){app.innerHTML=`<h1 class="h1">Бодох арга</h1>
+  <div class="card prose"><h2 style="font-size:20px">Пойагийн 4 алхам</h2><ol><li><b>Ойлгох.</b> Юу өгөгдсөн, юу олох вэ? Зураг зур, өөрийн үгээр дахин хэл.</li><li><b>Төлөвлөх.</b> Ижил төстэй бодлого бодож байсан уу? Жижиг тохиолдлыг турш.</li><li><b>Хэрэгжүүлэх.</b> Алхам бүрийг үндэслэлтэй бич, шалгаж яв.</li><li><b>Эргэн харах.</b> Хариу утгатай юу? Өөр аргаар бодож болох уу? Ерөнхийлж болох уу?</li></ol></div>
+  <h2 class="sec">10 стратеги</h2><div class="sgrid">${STRATEGIES.map((s,i)=>`<div class="card"><b>${i+1}. ${esc(s[0])}</b><p class="muted" style="margin:4px 0 0">${esc(s[1])}</p></div>`).join("")}</div>
+  <h2 class="sec">Бэлтгэлийн хэмнэл</h2><div class="card prose"><ul><li>Долоо хоногт нэг сэдэв: онол → жишээ → 10–15 бодлого (хялбараас хэцүү рүү).</li><li>Өдөр бүр «Өдрийн бодлого» — 10–15 минут.</li><li>Өмнөх сэдвүүдээ холимог бодлогоор давт.</li><li>Сард нэг удаа олимпиадын нөхцөлөөр сорил.</li><li>Бодолтоо бичиж, амаар хамгаалж сур (олимпиадад «бодлого хамгаалах» шат байдаг).</li></ul></div>`}
+
+function vResources(){app.innerHTML=`<h1 class="h1">Ном, эх сурвалж</h1>
+  <h2 class="sec">Монголын математикийн олимпиад (ММО)</h2>
+  <div class="card prose"><p>Албан ёсны сайт: <a href="https://mmo.mn" target="_blank" rel="noopener">mmo.mn</a> — олимпиадын мэдээ, хуваарь, дүн, <a href="https://mmo.mn/olympiads/problems/" target="_blank" rel="noopener">бодлогын сан</a>, багш нарын сургалтын материал.</p>
+  <p>Ангилал: <b>C</b> (5–6), <b>D</b> (7–8), <b>E</b> (9–10), <b>F</b> (11–12), <b>S</b>, <b>T</b> (багш нар).</p>
+  <p><b>Ашиглах нөхцөл:</b> ММО-гийн бодлого, бодолтын оюуны өмч ММОХ-нд хамаарна. Сургалтын зорилгоор эх сурвалжийг заан ашиглаж болно. Олимпиад дуусахаас өмнө бодлогыг нийтлэх, хуваалцахыг хориглоно. Тиймээс ММО-гийн бодлогыг «Миний бодлогын сан»-д эх сурвалжтай нь нэмж ашиглаарай.</p></div>
+  <h2 class="sec">Түвшин бүрийн ном</h2><div class="sgrid">
+   <div class="card"><b>1–4-р анги</b><ul><li>Beast Academy (Art of Problem Solving) цуврал</li><li>Кенгуру олимпиадын өмнөх жилүүдийн бодлого</li></ul></div>
+   <div class="card"><b>5–9-р анги</b><ul><li>D. Fomin, S. Genkin, I. Itenberg — Mathematical Circles (Russian Experience)</li><li>Ленинградын олимпиадын бодлогын түүвэр (1961–1991)</li><li>AoPS: Prealgebra, Introduction to Number Theory, Counting &amp; Probability</li></ul></div>
+   <div class="card"><b>10–12-р анги, багш</b><ul><li>A. Engel — Problem-Solving Strategies</li><li>P. Zeitz — The Art and Craft of Problem Solving</li><li>E. Chen — Euclidean Geometry in Mathematical Olympiads</li><li>В. Прасолов — Задачи по планиметрии</li></ul></div></div>
+  <h2 class="sec">Онлайн бодлогын сан</h2><div class="card prose"><ul><li><a href="https://web.evanchen.cc/problems.html" target="_blank" rel="noopener">Evan Chen</a> — IMO, АНУ-ын олимпиадын бодлого, бодолт (PDF)</li><li><a href="https://artofproblemsolving.com/community/c13_contest_collections" target="_blank" rel="noopener">AoPS Contest Collections</a> — олон орны олимпиадын бодлого (Монгол орсон)</li></ul></div>
+  <p class="muted" style="font-size:14px">Энэ сайтын бодлогууд нь олимпиадын сонгодог сэдвүүдээр зохиогдсон сургалтын бодлогууд бөгөөд хариуг нь тооцоолж шалгасан.</p>`}
+
+/* my bank: teacher-added problems with source */
+function vMyBank(){const bank=store.get("olBank",[]);
+  app.innerHTML=`<h1 class="h1">Миний бодлогын сан</h1><p class="lead">ММО болон бусад олимпиадын бодлогыг эх сурвалжтай нь нэмж, ангидаа ашиглаарай. Сан зөвхөн энэ төхөөрөмжийн хөтөч дээр хадгалагдана.</p>
+  <form class="card stack" id="bf"><div class="two"><label>Түвшин<select id="bl">${LEVELS.map(l=>`<option value="${l.id}">${esc(l.name)} (${esc(l.grades)})</option>`).join("")}</select></label><label>Эх сурвалж<input class="in wide" id="bsrc" placeholder="ММО-63, I даваа, D ангилал, mmo.mn" required></label></div>
+   <label>Бодлого<textarea class="copy" id="bq" required></textarea></label><div class="two"><label>Тоон хариу (байхгүй бол хоосон)<input class="in wide" id="ba"></label><label>Сануулга<input class="in wide" id="bh"></label></div>
+   <label>Бодолт<textarea class="copy" id="bs"></textarea></label><div class="row"><button class="btn p" type="submit">Нэмэх</button><span class="muted" id="bmsg"></span></div></form>
+  <h2 class="sec">Нэмсэн бодлогууд <small>${bank.length}</small></h2><div class="items" id="bl2">${bank.map((b,k)=>`<div class="item"><div class="q"><span class="n">${k+1}.</span>${esc(b.q).replace(/\n/g,"<br>")}</div><small class="muted">${esc(LBY[b.l]?LBY[b.l].name:"")} · Эх сурвалж: ${esc(b.src)}</small>${b.a?`<small>Хариу: <b>${esc(b.a)}</b></small>`:""}${b.s?`<details><summary>Бодолт</summary>${esc(b.s).replace(/\n/g,"<br>")}</details>`:""}<div class="row"><button class="lnk" type="button" data-del="${k}">Устгах</button></div></div>`).join("")||'<p class="muted">Одоогоор бодлого нэмээгүй байна.</p>'}</div>
+  ${bank.length?`<details style="margin-top:12px"><summary>Хадгалах, өөр төхөөрөмжид шилжүүлэх</summary><textarea class="copy" id="bexp">${esc(JSON.stringify(bank))}</textarea><div class="row"><button class="btn s" type="button" id="bimp">Текстээс сэргээх</button></div></details>`:`<details style="margin-top:12px"><summary>Өөр төхөөрөмжөөс сэргээх</summary><textarea class="copy" id="bexp"></textarea><div class="row"><button class="btn s" type="button" id="bimp">Текстээс сэргээх</button></div></details>`}`;
+  $("#bf").onsubmit=e=>{e.preventDefault();const b={l:$("#bl").value,src:$("#bsrc").value.trim(),q:$("#bq").value.trim(),a:$("#ba").value.trim(),h:$("#bh").value.trim(),s:$("#bs").value.trim()};if(!b.q||!b.src)return;const bk=store.get("olBank",[]);bk.push(b);store.set("olBank",bk);vMyBank()};
+  app.querySelectorAll("[data-del]").forEach(x=>x.onclick=()=>{const bk=store.get("olBank",[]);bk.splice(+x.dataset.del,1);store.set("olBank",bk);vMyBank()});
+  $("#bimp").onclick=()=>{try{const v=JSON.parse($("#bexp").value);if(Array.isArray(v)){store.set("olBank",v);vMyBank()}}catch(e){alertMsg()}};
+  function alertMsg(){$("#bexp").insertAdjacentHTML("afterend",'<p class="fb b">Текст буруу байна.</p>')}}
+
+
+/* class-wide olympiad «Тоо бодож оюунаа хөгжүүлье» */
+const CBY={};CONTESTS.forEach(c=>CBY[c.id]=c);
+const cTitle=c=>`${c.grade}-р анги${c.cat?" · "+c.cat:""}`;
+function vSchool(){const gs=[...new Set(CONTESTS.map(c=>c.grade))];
+  app.innerHTML=`<h1 class="h1">Анги нийтийн олимпиад</h1><p class="lead">«Тоо бодож оюунаа хөгжүүлье» олимпиадын бодлогууд. Хувилбар бүр 40 минут. Бодлого бүрт хариу, бодолт бий. Тэмдэглэл бүхий бодлогод багшид зориулсан зөвлөмж бий.</p>
+  ${gs.map(g=>`<h2 class="sec">${g}-р анги</h2><div class="lvgrid">${CONTESTS.filter(c=>c.grade===g).map(c=>`<a class="lvc" href="#school-${c.id}-A"><span class="lvb sch">${c.grade}</span><span><b>${esc(cTitle(c))}</b><small>${c.A.length} бодлого · ${c.time} минут${c.pts?` · ${c.A.reduce((s,p)=>s+(p.p||0),0)} оноо`:""}</small>${[...c.A,...c.B].some(p=>p.note)?'<small class="warnt">Багшид тэмдэглэлтэй</small>':""}</span></a>`).join("")}</div>`).join("")}`}
+let sTimer=null;
+function vContest(id,v){const c=CBY[id];if(!c)return vSchool();const ps=c[v];const other=v==="A"?"B":"A";let left=c.time*60,run=false;
+  app.innerHTML=`<div class="crumb"><a href="#school">Анги нийтийн олимпиад</a></div>
+  <div class="lhead"><div><span class="pill">«Тоо бодож оюунаа хөгжүүлье»</span><h1 class="h1">${esc(cTitle(c))} · ${v==="A"?"А":"Б"} хувилбар</h1><p class="lead">Хугацаа ${c.time} минут${c.pts?` · нийт ${ps.reduce((s,p)=>s+(p.p||0),0)} оноо`:""}</p></div>
+   <div class="stack" style="justify-items:end"><div class="ttime big" id="st">${c.time}:00</div><div class="row"><button class="btn p s" type="button" id="sgo">▶ Цаг эхлүүлэх</button><a class="btn s" href="#school-${c.id}-${other}">${other==="A"?"А":"Б"} хувилбар</a><a class="btn s" href="#sboard-${c.id}-${v}">Самбарт</a></div></div></div>
+  <div class="row" style="margin:8px 0"><button class="btn s" type="button" id="sall">Бүх хариуг харуулах</button></div>
+  <div class="items">${ps.map((p,k)=>`<div class="item"><div class="q"><span class="n">${k+1}.</span>${p.q}${p.p?` <span class="pts">(${p.p} оноо)</span>`:""}</div>
+   <div class="row"><button class="lnk" type="button" data-r>Хариу, бодолт</button></div><div class="sol" hidden data-a><b>Хариу: ${p.ans}</b><br>${p.sol}</div>${p.note?`<div class="tnote" hidden data-a>📝 <b>Багшид:</b> ${p.note}</div>`:""}</div>`).join("")}</div>`;
+  app.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{b.closest(".item").querySelectorAll("[data-a]").forEach(e=>e.hidden=!e.hidden)});
+  $("#sall").onclick=()=>{const show=app.querySelector("[data-a][hidden]")!==null;app.querySelectorAll("[data-a]").forEach(e=>e.hidden=!show);$("#sall").textContent=show?"Хариуг нуух":"Бүх хариуг харуулах"};
+  const fmt=s=>Math.floor(Math.max(0,s)/60)+":"+String(Math.max(0,s)%60).padStart(2,"0");
+  if(sTimer)clearInterval(sTimer);
+  $("#sgo").onclick=()=>{run=!run;$("#sgo").textContent=run?"❚❚ Зогсоох":"▶ Үргэлжлүүлэх"};
+  sTimer=setInterval(()=>{if(!location.hash.startsWith("#school-")){clearInterval(sTimer);return}if(!run)return;left--;const e=$("#st");if(e){e.textContent=fmt(left);e.classList.toggle("over",left<=300)}if(left<=0){run=false;clearInterval(sTimer)}},1000)}
+function vSBoard(id,v){const c=CBY[id];if(!c)return vSchool();const ps=c[v];let k=0;
+  const show=()=>{const p=ps[k];app.innerHTML=`<div class="board"><div class="row" style="justify-content:space-between"><span class="muted">${esc(cTitle(c))} · ${v==="A"?"А":"Б"} хувилбар · ${k+1}/${ps.length}</span><a class="btn s" href="#school-${c.id}-${v}">Гарах</a></div>
+   <div class="bq"><span class="bn">${k+1}</span>${p.q}</div><div class="bans" id="ba" hidden></div>
+   <div class="row bctl"><button class="btn" type="button" id="bs">Хариу, бодолт</button><button class="btn" type="button" id="bp" ${k?"":"disabled"}>← Өмнөх</button><button class="btn p" type="button" id="bn" ${k<ps.length-1?"":"disabled"}>Дараах →</button></div></div>`;
+    $("#bs").onclick=()=>{$("#ba").hidden=false;$("#ba").innerHTML=`Хариу: <b>${p.ans}</b><br><span class="bsol">${p.sol}</span>`};$("#bp").onclick=()=>{k--;show()};$("#bn").onclick=()=>{k++;show()}};show()}
+
+/* radicals: bar over the radicand */
+const RAD=/√(\([^()]*\)|\d+(?:[.,]\d+)?|[a-zA-Z])/g;
+function radify(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeValue.indexOf("√")>=0&&!(n.parentNode&&n.parentNode.closest&&n.parentNode.closest(".rad,textarea,input,script,style,option"))?1:3});
+  const list=[];while(w.nextNode())list.push(w.currentNode);
+  list.forEach(n=>{const s=n.nodeValue;RAD.lastIndex=0;if(!RAD.test(s))return;RAD.lastIndex=0;const f=document.createDocumentFragment();let last=0,m;
+    while((m=RAD.exec(s))){f.append(s.slice(last,m.index));let inner=m[1];if(inner[0]==="(")inner=inner.slice(1,-1);const sp=document.createElement("span");sp.className="rad";sp.append("√");const rc=document.createElement("span");rc.className="rc";rc.textContent=inner;sp.append(rc);f.append(sp);last=m.index+m[0].length}
+    f.append(s.slice(last));n.replaceWith(f)})}
+new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(x=>{if(x.nodeType===1)radify(x);else if(x.nodeType===3&&x.parentNode)radify(x.parentNode)}))).observe(document.body,{childList:true,subtree:true});
+
+function route(){const h=(location.hash||"#home").slice(1);let m;window.scrollTo(0,0);document.body.classList.toggle("boardmode",/^s?board-/.test(h));
+  if((m=h.match(/^level-(\w)$/))){setNav("levels");return vLevel(m[1])}
+  if((m=h.match(/^topic-(\w+)$/))){setNav("levels");return vTopic(m[1])}
+  if(h==="mock"){setNav("mock");return vMock()}
+  if((m=h.match(/^mock-(\w)$/))){setNav("mock");return vMock(m[1])}
+  if((m=h.match(/^board-(\w+)$/))){setNav("");return vBoard(m[1])}
+  if(h==="strategies"){setNav("strategies");return vStrategies()}
+  if(h==="resources"){setNav("resources");return vResources()}
+  if(h==="mybank"){setNav("mybank");return vMyBank()}
+  if(h==="school"){setNav("school");return vSchool()}
+  if((m=h.match(/^school-(\w+)-(A|B)$/))){setNav("school");return vContest(m[1],m[2])}
+  if((m=h.match(/^sboard-(\w+)-(A|B)$/))){setNav("");return vSBoard(m[1],m[2])}
+  setNav("home");vHome()}
+window.addEventListener("hashchange",route);route();
+})();
+
+</script>
+</body>
+</html>
